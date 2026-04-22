@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Évaluation Jeu Vidéo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F7F5F0; --card: #FFFFFF; --text: #1A1A18; --muted: #888780;
+    --border: #E2E0D8; --accent: #2A2A28; --highlight: #D4A853; --radius: 12px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 640px; margin: 0 auto; }
+  .eyebrow { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--highlight); margin-bottom: 8px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
+  .subtitle { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  .game-input-row { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .game-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; background: var(--card); color: var(--text); }
+  .game-input:focus { outline: none; border-color: var(--highlight); }
+  .game-input::placeholder { color: var(--muted); }
+
+  /* Couleurs par constructeur */
+  #game-platform optgroup[label="Atari"]               { background: #f5f0e8; color: #7a5c2e; }
+  #game-platform optgroup[label="Sega"]                { background: #e8f0e8; color: #2e5c2e; }
+  #game-platform optgroup[label="Nintendo"]            { background: #fce8e8; color: #8c1f1f; }
+  #game-platform optgroup[label="Nintendo portable"]   { background: #fce8e8; color: #8c1f1f; }
+  #game-platform optgroup[label="PlayStation"]         { background: #e8ecfc; color: #1f2e8c; }
+  #game-platform optgroup[label="PlayStation portable"]{ background: #e8ecfc; color: #1f2e8c; }
+  #game-platform optgroup[label="Xbox"]                { background: #e8f5e8; color: #1a5c1a; }
+  #game-platform optgroup[label="PC"]                  { background: #f0f0f0; color: #333; }
+  #game-platform option[value="__add__"] { color: var(--highlight); font-style: italic; }
+
+  .progress-wrap { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px; }
+  .progress-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--highlight); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+  .progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .questions { display: flex; flex-direction: column; gap: 8px; }
+  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+  .q-card.answered { border-color: var(--highlight); box-shadow: 0 0 0 1px var(--highlight); }
+  .q-info { flex: 1; min-width: 0; }
+  .q-label { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .q-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .q-select { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; border: 1px solid var(--border); border-radius: 8px; padding: 7px 28px 7px 10px; background: var(--bg); color: var(--text); min-width: 200px; max-width: 220px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; transition: border-color 0.2s; }
+  .q-select:focus { outline: none; border-color: var(--highlight); }
+  .q-select.has-value { border-color: var(--highlight); }
+
+  .result-section { margin-top: 1.5rem; background: var(--accent); border-radius: var(--radius); padding: 1.5rem; color: #F7F5F0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .result-label-txt { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--highlight); margin-bottom: 6px; }
+  .result-score { font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 700; line-height: 1; color: #F7F5F0; }
+  .result-verdict { font-size: 13px; color: rgba(247,245,240,0.85); margin-top: 6px; font-weight: 500; }
+  .result-right { text-align: right; }
+  .stars { font-size: 22px; letter-spacing: 2px; color: var(--highlight); margin-bottom: 6px; display: flex; align-items: center; gap: 2px; justify-content: flex-end; }
+  .star-full { color: var(--highlight); }
+  .star-empty { color: rgba(212,168,83,0.35); }
+  .star-half { position: relative; display: inline-block; width: 1em; }
+  .star-half::before { content: "★"; position: absolute; left: 0; width: 50%; overflow: hidden; color: var(--highlight); }
+  .star-half::after { content: "★"; color: rgba(212,168,83,0.35); }
+  .answered-count { font-size: 12px; color: rgba(247,245,240,0.5); }
+
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { font-family: 'DM Sans', sans-serif; font-size: 13px; border-radius: 8px; padding: 8px 16px; cursor: pointer; transition: background 0.2s, color 0.2s; border: 1px solid var(--border); background: transparent; color: var(--muted); }
+  .btn:hover { background: var(--border); color: var(--text); }
+  .btn-primary { background: var(--highlight); color: #1A1A18; border-color: var(--highlight); font-weight: 500; }
+  .btn-primary:hover { background: #c49a45; border-color: #c49a45; color: #1A1A18; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; background: var(--highlight); border-color: var(--highlight); color: #1A1A18; }
+
+  .panel { margin-top: 12px; display: none; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .panel.visible { display: block; }
+  .panel-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .export-textarea { width: 100%; font-family: monospace; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--bg); color: var(--text); resize: vertical; min-height: 260px; line-height: 1.7; }
+  .export-textarea:focus { outline: none; border-color: var(--highlight); }
+  .panel-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .copy-feedback { font-size: 12px; color: var(--highlight); margin-top: 8px; min-height: 16px; transition: opacity 0.3s; }
+
+  .import-row { display: flex; gap: 8px; }
+  .import-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--bg); color: var(--text); }
+  .import-input:focus { outline: none; border-color: var(--highlight); }
+  .import-input::placeholder { color: var(--muted); }
+  .import-error { font-size: 12px; color: #c0392b; margin-top: 8px; min-height: 16px; }
+
+  @media (max-width: 520px) {
+    .q-card { flex-direction: column; align-items: flex-start; }
+    .q-select { min-width: 100%; max-width: 100%; }
+    .game-input-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Test jeu vidéo</div>
+    <h1>Évaluation</h1>
+    <p class="subtitle">Note chaque critère pour obtenir ta note finale automatiquement.</p>
+  </header>
+
+  <div class="game-input-row">
+    <input class="game-input" id="game-title" type="text" placeholder="Nom du jeu (ex: Fable II)" />
+    <select class="game-input" id="game-platform" style="max-width:200px; cursor:pointer;" onchange="onPlatformChange(this)">
+      <option value="">— Plateforme —</option>
+      <optgroup label="Atari">
+        <option>Atari 2600</option>
+        <option>Atari 7800</option>
+      </optgroup>
+      <optgroup label="Sega">
+        <option>Master System</option>
+        <option>Mega Drive</option>
+        <option>Game Gear</option>
+        <option>Saturn</option>
+        <option>Dreamcast</option>
+      </optgroup>
+      <optgroup label="Nintendo">
+        <option>NES</option>
+        <option>Super NES</option>
+        <option>Nintendo 64</option>
+        <option>GameCube</option>
+        <option>Wii</option>
+        <option>Wii U</option>
+        <option>Switch</option>
+        <option>Switch 2</option>
+      </optgroup>
+      <optgroup label="Nintendo portable">
+        <option>Game Boy</option>
+        <option>Game Boy Color</option>
+        <option>Game Boy Advance</option>
+        <option>DS</option>
+        <option>3DS</option>
+        <option>Game &amp; Watch</option>
+      </optgroup>
+      <optgroup label="PlayStation">
+        <option>PS1</option>
+        <option>PS2</option>
+        <option>PS3</option>
+        <option>PS4</option>
+        <option>PS5</option>
+      </optgroup>
+      <optgroup label="PlayStation portable">
+        <option>PSP</option>
+        <option>PSP Go</option>
+        <option>PS Vita</option>
+      </optgroup>
+      <optgroup label="Xbox">
+        <option>Xbox</option>
+        <option>Xbox 360</option>
+        <option>Xbox One</option>
+        <option>Xbox Series</option>
+      </optgroup>
+      <optgroup label="PC">
+        <option>PC</option>
+        <option>PC (DOS)</option>
+      </optgroup>
+      <optgroup label="Autre">
+        <option>Autre</option>
+      </optgroup>
+      <option value="__add__">＋ Ajouter une plateforme...</option>
+    </select>
+  </div>
+
+  <!-- Panneau ajout / suppression plateforme -->
+  <div class="panel" id="add-platform-panel" style="margin-top:-1rem; margin-bottom:1rem;">
+    <p class="panel-label">Ajouter une nouvelle plateforme</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input class="import-input" id="new-platform-name" type="text" placeholder="Nom de la console (ex: Neo Geo)" style="flex:1; min-width:160px;" />
+      <select class="import-input" id="new-platform-group" style="flex:1; min-width:160px; cursor:pointer;">
+        <option value="">— Constructeur —</option>
+        <option value="Atari">Atari</option>
+        <option value="Sega">Sega</option>
+        <option value="Nintendo">Nintendo</option>
+        <option value="Nintendo portable">Nintendo portable</option>
+        <option value="PlayStation">PlayStation</option>
+        <option value="PlayStation portable">PlayStation portable</option>
+        <option value="Xbox">Xbox</option>
+        <option value="PC">PC</option>
+        <option value="Autre">Autre</option>
+      </select>
+      <button class="btn btn-primary" onclick="addCustomPlatform()">Ajouter</button>
+      <button class="btn" onclick="closePlatformPanel()">Annuler</button>
+    </div>
+    <div class="import-error" id="add-platform-error"></div>
+
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+      <p class="panel-label">Supprimer une plateforme</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <select class="import-input" id="delete-platform-select" style="flex:1; min-width:180px; cursor:pointer;">
+          <option value="">— Choisir une plateforme —</option>
+        </select>
+        <button class="btn" id="delete-platform-btn" onclick="deleteCustomPlatform()" style="color:#c0392b; border-color:#e8b4b0;" onmouseover="this.style.background='#fce8e8'" onmouseout="this.style.background='transparent'">Supprimer</button>
+      </div>
+      <div class="import-error" id="delete-platform-error"></div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <span class="progress-label" id="progress-label">0 / 8</span>
+  </div>
+
+  <div class="questions" id="questions"></div>
+
+  <div class="result-section">
+    <div>
+      <div class="result-label-txt">Note finale</div>
+      <div class="result-score" id="final-score">—</div>
+      <div class="result-verdict" id="verdict">Réponds à toutes les questions</div>
+    </div>
+    <div class="result-right">
+      <div class="stars" id="stars">☆☆☆☆☆</div>
+      <div class="answered-count" id="answered-count">0 / 8 questions</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="export-btn" onclick="exportResults()" disabled>↓ Exporter mes résultats</button>
+    <button class="btn" onclick="resetForm()">↺ Réinitialiser</button>
+  </div>
+
+  <div class="panel" id="export-panel">
+    <p class="panel-label">Copie ce texte pour l'ajouter à ton historique Notion :</p>
+    <textarea class="export-textarea" id="export-textarea" readonly></textarea>
+    <div class="panel-actions">
+      <button class="btn btn-primary" onclick="copyText()">Copier le texte Notion</button>
+      <button class="btn" onclick="copyCode()">Copier le code de sauvegarde</button>
+    </div>
+    <div class="copy-feedback" id="copy-feedback"></div>
+  </div>
+
+
+</div>
+
+<script>
+const questions = [
+  { id: "gameplay", label: "Gameplay", desc: "Le jeu était-il agréable à jouer ?", options: [
+    [5,   "Gameplay exemplaire, référence du genre"],
+    [4.5, "Excellentes sensations, difficile de s'arrêter"],
+    [4,   "Gameplay fluide et très plaisant"],
+    [3.5, "Très bon confort de jeu"],
+    [3,   "Agréable malgré quelques défauts"],
+    [2.5, "Correct sans être fun"],
+    [2,   "Jouable mais peu plaisant"],
+    [1.5, "Idées intéressantes mais sensations désagréables"],
+    [1,   "Frustrant, mauvais contrôles, peu jouable"]
+  ]},
+  { id: "histoire", label: "Histoire", desc: "Le scénario était-il intéressant ?", options: [
+    [5,   "Scénario exceptionnel et mémorable"],
+    [4.5, "Récit marquant émotionnellement"],
+    [4,   "Très bonne histoire immersive"],
+    [3.5, "Narration prenante"],
+    [3,   "Histoire intéressante"],
+    [2.5, "Correct mais peu marquant"],
+    [2,   "Basique ou oubliable"],
+    [1.5, "Peu engageant"],
+    [1,   "Incompréhensible ou sans intérêt"]
+  ]},
+  { id: "duree", label: "Durée de vie", desc: "La durée de jeu était-elle satisfaisante ?", options: [
+    [5,   "Contenu exceptionnel, parfaitement maîtrisé"],
+    [4.5, "Très riche avec bonne rejouabilité"],
+    [4,   "Expérience complète et satisfaisante"],
+    [3.5, "Bon équilibre contenu/temps"],
+    [3,   "Durée correcte"],
+    [2.5, "Acceptable"],
+    [2,   "Contenu insuffisant ou répétitif"],
+    [1.5, "Mauvais équilibre"],
+    [1,   "Beaucoup trop court ou inutilement long"]
+  ]},
+  { id: "graphismes", label: "Graphismes / Ambiance", desc: "Est-ce que l'univers m'a plu ?", options: [
+    [5,   "Univers inoubliable"],
+    [4.5, "Très forte identité visuelle"],
+    [4,   "Direction artistique marquante"],
+    [3.5, "Univers immersif"],
+    [3,   "Ambiance réussie"],
+    [2.5, "Univers acceptable"],
+    [2,   "Correct mais générique"],
+    [1.5, "Manque d'identité"],
+    [1,   "Peu inspiré ou désagréable"]
+  ]},
+  { id: "musique", label: "Musique", desc: "Est-ce que la bande-son était mémorable ?", options: [
+    [5,   "OST exceptionnelle"],
+    [4.5, "Musiques mémorables"],
+    [4,   "Bande-son marquante"],
+    [3.5, "Musiques appréciables"],
+    [3,   "Bonne ambiance sonore"],
+    [2.5, "Correcte"],
+    [2,   "Discrète ou oubliable"],
+    [1.5, "Peu adaptée"],
+    [1,   "Mauvaise ou gênante"]
+  ]},
+  { id: "combats", label: "Combats / Mécaniques", desc: "Le jeu renouvelait-il ses mécaniques régulièrement ?", options: [
+    [5,   "Mécaniques riches et excellentes"],
+    [4.5, "Renouvellement intelligent"],
+    [4,   "Variété constante"],
+    [3.5, "Mécaniques bien renouvelées"],
+    [3,   "Bonne diversité globale"],
+    [2.5, "Variété limitée"],
+    [2,   "Manque de renouvellement"],
+    [1.5, "Peu de variété"],
+    [1,   "Très répétitif"]
+  ]},
+  { id: "technique", label: "Technique", desc: "Les bugs ont-ils gêné l'expérience ?", options: [
+    [5,   "Technique parfaite"],
+    [4.5, "Quasi irréprochable"],
+    [4,   "Expérience propre"],
+    [3.5, "Très peu de soucis"],
+    [3,   "Globalement stable"],
+    [2.5, "Quelques gênes"],
+    [2,   "Problèmes visibles"],
+    [1.5, "Bugs fréquents"],
+    [1,   "Très nombreux problèmes"]
+  ]},
+  { id: "plaisir", label: "Plaisir global", desc: "Ai-je vraiment aimé le jeu ?", options: [
+    [5,   "Expérience marquante / incontournable"],
+    [4.5, "Coup de cœur"],
+    [4,   "Jeu fortement recommandé"],
+    [3.5, "Très bon souvenir"],
+    [3,   "Bon moment"],
+    [2.5, "Mitigé"],
+    [2,   "Décevant"],
+    [1.5, "Peu apprécié"],
+    [1,   "Mauvaise expérience"]
+  ]}
+];
+
+const globalDesc = {
+  1:   "NUL — Quasi injouable, aucune qualité notable",
+  1.5: "TRÈS MAUVAIS — Quasi aucune qualité, très difficile à apprécier",
+  2:   "MAUVAIS — Gros défauts qui gâchent l'expérience",
+  2.5: "DÉCEVANT — De bonnes idées gâchées par de vrais défauts",
+  3:   "CORRECT — Sympa sans plus, oubliable mais pas désagréable",
+  3.5: "BON — Agréable à jouer, mais des lacunes visibles",
+  4:   "TRÈS BON — Quelques défauts mineurs, mais franchement recommandable",
+  4.5: "EXCELLENT — Quasi parfait, un ou deux défauts imperceptibles",
+  5:   "CHEF-D'ŒUVRE — Expérience inoubliable, référence absolue du genre"
+};
+
+function buildForm() {
+  const container = document.getElementById("questions");
+  questions.forEach(q => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = "card-" + q.id;
+    const opts = q.options.map(([n, label]) =>
+      `<option value="${n}">${n} ⭐ — ${label}</option>`
+    ).join("");
+    card.innerHTML = `
+      <div class="q-info">
+        <div class="q-label">${q.label}</div>
+        <div class="q-desc">${q.desc}</div>
+      </div>
+      <select class="q-select" id="sel-${q.id}" onchange="onSelect(this, '${q.id}')">
+        <option value="">— Choisir —</option>
+        ${opts}
+      </select>`;
+    container.appendChild(card);
+  });
+}
+
+function onSelect(sel, id) {
+  const card = document.getElementById("card-" + id);
+  if (sel.value) { sel.classList.add("has-value"); card.classList.add("answered"); }
+  else { sel.classList.remove("has-value"); card.classList.remove("answered"); }
+  compute();
+}
+
+function compute() {
+  const vals = questions.map(q => parseFloat(document.getElementById("sel-" + q.id).value)).filter(v => !isNaN(v));
+  const answered = vals.length;
+  const total = questions.length;
+  document.getElementById("progress").style.width = (answered / total * 100) + "%";
+  document.getElementById("progress-label").textContent = answered + " / " + total;
+  document.getElementById("answered-count").textContent = answered + " / " + total + " questions";
+  const exportBtn = document.getElementById("export-btn");
+
+  if (answered === total) {
+    const avg = vals.reduce((a, b) => a + b, 0) / total;
+    const rounded = Math.min(5, Math.max(1, Math.round(avg * 2) / 2));
+    document.getElementById("final-score").textContent = rounded.toFixed(1) + " / 5";
+    document.getElementById("verdict").textContent = globalDesc[rounded] || "—";
+    document.getElementById("stars").innerHTML = buildStars(rounded);
+    exportBtn.disabled = false;
+  } else {
+    document.getElementById("final-score").textContent = answered > 0 ? "..." : "—";
+    document.getElementById("verdict").textContent = "Réponds à toutes les questions";
+    document.getElementById("stars").innerHTML = '<span class="star-empty">★</span>'.repeat(5);
+    exportBtn.disabled = true;
+  }
+}
+
+function buildStars(score) {
+  let s = "";
+  for (let i = 1; i <= 5; i++) {
+    if (score >= i) s += '<span class="star-full">★</span>';
+    else if (score >= i - 0.5) s += '<span class="star-half"></span>';
+    else s += '<span class="star-empty">★</span>';
+  }
+  return s;
+}
+
+function buildStarsText(score) {
+  let s = "";
+  for (let i = 1; i <= 5; i++) {
+    if (score >= i) s += "★";
+    else if (score >= i - 0.5) s += "✦";
+    else s += "☆";
+  }
+  return s;
+}
+
+function getFinalScore() {
+  const vals = questions.map(q => parseFloat(document.getElementById("sel-" + q.id).value)).filter(v => !isNaN(v));
+  if (vals.length < questions.length) return null;
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return Math.min(5, Math.max(1, Math.round(avg * 2) / 2));
+}
+
+function exportResults() {
+  const title = document.getElementById("game-title").value.trim() || "Jeu sans titre";
+  const platform = document.getElementById("game-platform").value.trim();
+  const score = getFinalScore();
+  if (!score) return;
+  const date = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+
+  const sep = "─────────────────────────────────────────────────────────";
+  const colLabel = 22;
+  const colNote  = 8;
+
+  // Ligne titre
+  let header = "🎮  " + title;
+  if (platform) header += "  |  " + platform;
+  header += "  |  " + date;
+
+  let text = header + "\n";
+  text += sep + "\n";
+
+  // En-têtes colonnes
+  text += "Critère".padEnd(colLabel) + "Note".padEnd(colNote) + "Appréciation\n";
+  text += sep + "\n";
+
+  // Lignes critères
+  questions.forEach(q => {
+    const val = parseFloat(document.getElementById("sel-" + q.id).value);
+    const desc = (q.options.find(o => o[0] === val) || [null, "—"])[1];
+    text += q.label.padEnd(colLabel) + (val.toFixed(1) + " / 5").padEnd(colNote) + desc + "\n";
+  });
+
+  text += sep + "\n";
+
+  // Note finale
+  const verdictParts = globalDesc[score].split(" — ");
+  const mention = verdictParts[0];
+  const detail  = verdictParts[1] || "";
+  text += "NOTE FINALE".padEnd(colLabel) + (score.toFixed(1) + " / 5").padEnd(colNote) + buildStarsText(score) + "  " + mention + "\n";
+  if (detail) text += detail + "\n";
+
+  document.getElementById("export-textarea").value = text;
+  const panel = document.getElementById("export-panel");
+  panel.classList.add("visible");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function copyText() {
+  const ta = document.getElementById("export-textarea");
+  ta.select();
+  navigator.clipboard.writeText(ta.value)
+    .then(() => showFeedback("Texte copié ! Colle-le dans un bloc code ou texte sur Notion."))
+    .catch(() => { document.execCommand("copy"); showFeedback("Texte copié !"); });
+}
+
+function copyCode() {
+  const data = {
+    v: 1,
+    title: document.getElementById("game-title").value.trim(),
+    platform: document.getElementById("game-platform").value.trim(),
+    answers: questions.reduce((acc, q) => {
+      acc[q.id] = document.getElementById("sel-" + q.id).value;
+      return acc;
+    }, {})
+  };
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  navigator.clipboard.writeText(code)
+    .then(() => showFeedback("Code copié ! Garde-le précieusement pour recharger tes notes plus tard."))
+    .catch(() => showFeedback("Code copié !"));
+}
+
+function showFeedback(msg) {
+  const el = document.getElementById("copy-feedback");
+  el.textContent = msg;
+  el.style.opacity = "1";
+  setTimeout(() => { el.style.opacity = "0"; }, 3500);
+}
+
+function togglePanel(id) {
+  const panel = document.getElementById(id);
+  if (panel.classList.contains("visible")) { panel.classList.remove("visible"); }
+  else { panel.classList.add("visible"); panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+}
+
+function importResults() {
+  const raw = document.getElementById("import-input").value.trim();
+  const errEl = document.getElementById("import-error");
+  errEl.textContent = "";
+  try {
+    const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (!data.answers) throw new Error();
+    if (data.title) document.getElementById("game-title").value = data.title;
+    if (data.platform) document.getElementById("game-platform").value = data.platform;
+    questions.forEach(q => {
+      const sel = document.getElementById("sel-" + q.id);
+      sel.value = data.answers[q.id] || "";
+      if (sel.value) { sel.classList.add("has-value"); document.getElementById("card-" + q.id).classList.add("answered"); }
+      else { sel.classList.remove("has-value"); document.getElementById("card-" + q.id).classList.remove("answered"); }
+    });
+    compute();
+    document.getElementById("import-panel").classList.remove("visible");
+    document.getElementById("import-input").value = "";
+  } catch(e) {
+    errEl.textContent = "Code invalide — vérifie que tu as bien copié le code complet.";
+  }
+}
+
+function resetForm() {
+  document.getElementById("game-title").value = "";
+  document.getElementById("game-platform").value = "";
+  questions.forEach(q => {
+    const sel = document.getElementById("sel-" + q.id);
+    sel.value = ""; sel.classList.remove("has-value");
+    document.getElementById("card-" + q.id).classList.remove("answered");
+  });
+  document.getElementById("export-panel").classList.remove("visible");
+  document.getElementById("export-textarea").value = "";
+  compute();
+}
+
+function closePlatformPanel() {
+  document.getElementById("add-platform-panel").classList.remove("visible");
+  document.getElementById("new-platform-name").value = "";
+  document.getElementById("new-platform-group").value = "";
+  document.getElementById("add-platform-error").textContent = "";
+}
+
+function onPlatformChange(sel) {
+  if (sel.value === "__add__") {
+    sel.value = "";
+    const panel = document.getElementById("add-platform-panel");
+    panel.classList.add("visible");
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    populateDeleteSelect();
+    document.getElementById("new-platform-name").focus();
+  }
+}
+
+function populateDeleteSelect() {
+  const mainSel = document.getElementById("game-platform");
+  const delSel = document.getElementById("delete-platform-select");
+  delSel.innerHTML = '<option value="">— Choisir une plateforme —</option>';
+  for (const og of mainSel.querySelectorAll("optgroup")) {
+    for (const opt of og.querySelectorAll("option")) {
+      const o = document.createElement("option");
+      o.value = opt.value || opt.text;
+      o.text = opt.text + "  (" + og.label + ")";
+      delSel.appendChild(o);
+    }
+  }
+}
+
+function deleteCustomPlatform() {
+  const delSel = document.getElementById("delete-platform-select");
+  const errEl = document.getElementById("delete-platform-error");
+  errEl.textContent = "";
+  const val = delSel.value;
+  if (!val) { errEl.textContent = "Choisis une plateforme à supprimer."; return; }
+
+  const mainSel = document.getElementById("game-platform");
+  for (const og of mainSel.querySelectorAll("optgroup")) {
+    for (const opt of og.querySelectorAll("option")) {
+      if ((opt.value || opt.text) === val) {
+        // Si c'était la plateforme sélectionnée, on réinitialise
+        if (mainSel.value === val) mainSel.value = "";
+        og.removeChild(opt);
+        // Supprime le groupe s'il est vide
+        if (og.querySelectorAll("option").length === 0) og.remove();
+        populateDeleteSelect();
+        delSel.value = "";
+        return;
+      }
+    }
+  }
+  errEl.textContent = "Plateforme introuvable.";
+}
+
+function addCustomPlatform() {
+  const nameInput = document.getElementById("new-platform-name");
+  const groupInput = document.getElementById("new-platform-group");
+  const errEl = document.getElementById("add-platform-error");
+  errEl.textContent = "";
+
+  const name = nameInput.value.trim();
+  const group = groupInput.value;
+
+  if (!name) { errEl.textContent = "Saisis le nom de la console."; return; }
+  if (!group) { errEl.textContent = "Choisis un constructeur."; return; }
+
+  const sel = document.getElementById("game-platform");
+
+  // Vérifie doublon
+  for (const opt of sel.options) {
+    if (opt.text.toLowerCase() === name.toLowerCase()) {
+      errEl.textContent = "Cette plateforme existe déjà.";
+      return;
+    }
+  }
+
+  // Trouve ou crée le optgroup cible
+  let targetGroup = null;
+  for (const og of sel.querySelectorAll("optgroup")) {
+    if (og.label === group) { targetGroup = og; break; }
+  }
+  if (!targetGroup) {
+    targetGroup = document.createElement("optgroup");
+    targetGroup.label = group;
+    // Insère avant l'option "Ajouter..."
+    sel.insertBefore(targetGroup, sel.querySelector("option[value='__add__']"));
+  }
+
+  // Ajoute la nouvelle option à la fin du groupe (= console la plus récente)
+  const newOpt = document.createElement("option");
+  newOpt.value = name;
+  newOpt.text = name;
+  targetGroup.appendChild(newOpt);
+
+  // Sélectionne la nouvelle plateforme
+  sel.value = name;
+
+  // Ferme le panneau et réinitialise les champs
+  document.getElementById("add-platform-panel").classList.remove("visible");
+  nameInput.value = "";
+  groupInput.value = "";
+  populateDeleteSelect();
+}
+
+buildForm();
+</script>
+</body>
+</html>
