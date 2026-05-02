@@ -4,358 +4,717 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Évaluation Jeu Vidéo</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&family=UnifrakturMaguntia&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #F7F5F0; --card: #FFFFFF; --text: #1A1A18; --muted: #888780;
-    --border: #E2E0D8; --accent: #2A2A28; --highlight: #D4A853; --radius: 12px;
-  }
-  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
-  .container { max-width: 640px; margin: 0 auto; }
-  .eyebrow { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--highlight); margin-bottom: 8px; }
-  h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
-  .subtitle { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  .game-input-row { display: flex; gap: 8px; margin-bottom: 1.5rem; }
-  .game-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; background: var(--card); color: var(--text); }
-  .game-input:focus { outline: none; border-color: var(--highlight); }
-  .game-input::placeholder { color: var(--muted); }
+/* ===================== ONGLETS ===================== */
+.theme-tabs {
+  display: flex; gap: 0; margin-bottom: 2rem;
+  border-bottom: 2px solid #E2E0D8;
+}
+.theme-tab {
+  padding: 10px 22px; cursor: pointer; font-size: 13px; font-weight: 500;
+  border: none; background: transparent; color: #888780;
+  border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: color 0.2s, border-color 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.theme-tab:hover { color: #1A1A18; }
+.theme-tab.active { color: #D4A853; border-bottom-color: #D4A853; font-weight: 600; }
+.theme-tab.active.med { color: #8b4a10; border-bottom-color: #8b4a10; }
 
-  /* Couleurs par constructeur */
-  #game-platform optgroup[label="Atari"]               { background: #f5f0e8; color: #7a5c2e; }
-  #game-platform optgroup[label="Sega"]                { background: #e8f0e8; color: #2e5c2e; }
-  #game-platform optgroup[label="Nintendo"]            { background: #fce8e8; color: #8c1f1f; }
-  #game-platform optgroup[label="Nintendo portable"]   { background: #fce8e8; color: #8c1f1f; }
-  #game-platform optgroup[label="PlayStation"]         { background: #e8ecfc; color: #1f2e8c; }
-  #game-platform optgroup[label="PlayStation portable"]{ background: #e8ecfc; color: #1f2e8c; }
-  #game-platform optgroup[label="Xbox"]                { background: #e8f5e8; color: #1a5c1a; }
-  #game-platform optgroup[label="PC"]                  { background: #f0f0f0; color: #333; }
-  #game-platform option[value="__add__"] { color: var(--highlight); font-style: italic; }
+/* thème visible/caché */
+.theme-content { display: none; }
+.theme-content.active { display: block; }
 
-  .progress-wrap { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px; }
-  .progress-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--highlight); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
-  .progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Fond et largeur selon thème actif */
+body { transition: background 0.4s; }
+body.medieval-active { background: #c8a86a; }
+body.medieval-active .container { max-width: 820px; }
+body.medieval-active .theme-tabs { border-bottom-color: #c9a875; }
+body.medieval-active .theme-tab { color: #7a5020; }
+body.medieval-active .theme-tab:hover { color: #3d1500; }
+body.medieval-active .theme-tab.active.med { color: #8b4a10; border-bottom-color: #8b4a10; }
 
-  .questions { display: flex; flex-direction: column; gap: 8px; }
-  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: border-color 0.2s, box-shadow 0.2s; }
-  .q-card.answered { border-color: var(--highlight); box-shadow: 0 0 0 1px var(--highlight); }
-  .q-info { flex: 1; min-width: 0; }
-  .q-label { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
-  .q-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
-  .q-select { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; border: 1px solid var(--border); border-radius: 8px; padding: 7px 28px 7px 10px; background: var(--bg); color: var(--text); min-width: 200px; max-width: 220px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; transition: border-color 0.2s; }
-  .q-select:focus { outline: none; border-color: var(--highlight); }
-  .q-select.has-value { border-color: var(--highlight); }
+/* ===================== THÈME MODERNE ===================== */
+:root {
+  --bg: #F7F5F0; --card: #FFFFFF; --text: #1A1A18; --muted: #888780;
+  --border: #E2E0D8; --accent: #2A2A28; --highlight: #D4A853; --radius: 12px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
+.container { max-width: 680px; margin: 0 auto; }
 
-  .result-section { margin-top: 1.5rem; background: var(--accent); border-radius: var(--radius); padding: 1.5rem; color: #F7F5F0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .result-label-txt { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--highlight); margin-bottom: 6px; }
-  .result-score { font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 700; line-height: 1; color: #F7F5F0; }
-  .result-verdict { font-size: 13px; color: rgba(247,245,240,0.85); margin-top: 6px; font-weight: 500; }
-  .result-right { text-align: right; }
-  .stars { font-size: 22px; letter-spacing: 2px; color: var(--highlight); margin-bottom: 6px; display: flex; align-items: center; gap: 2px; justify-content: flex-end; }
-  .star-full { color: var(--highlight); }
-  .star-empty { color: rgba(212,168,83,0.35); }
-  .star-half { position: relative; display: inline-block; width: 1em; }
-  .star-half::before { content: "★"; position: absolute; left: 0; width: 50%; overflow: hidden; color: var(--highlight); }
-  .star-half::after { content: "★"; color: rgba(212,168,83,0.35); }
-  .answered-count { font-size: 12px; color: rgba(247,245,240,0.5); }
+.eyebrow { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--highlight); margin-bottom: 8px; }
+h1.modern-h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
+.subtitle { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
 
-  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .btn { font-family: 'DM Sans', sans-serif; font-size: 13px; border-radius: 8px; padding: 8px 16px; cursor: pointer; transition: background 0.2s, color 0.2s; border: 1px solid var(--border); background: transparent; color: var(--muted); }
-  .btn:hover { background: var(--border); color: var(--text); }
-  .btn-primary { background: var(--highlight); color: #1A1A18; border-color: var(--highlight); font-weight: 500; }
-  .btn-primary:hover { background: #c49a45; border-color: #c49a45; color: #1A1A18; }
-  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; background: var(--highlight); border-color: var(--highlight); color: #1A1A18; }
+.game-input-row { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+.game-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; background: var(--card); color: var(--text); }
+.game-input:focus { outline: none; border-color: var(--highlight); }
+.game-input::placeholder { color: var(--muted); }
 
-  .panel { margin-top: 12px; display: none; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-  .panel.visible { display: block; }
-  .panel-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  .export-textarea { width: 100%; font-family: monospace; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--bg); color: var(--text); resize: vertical; min-height: 260px; line-height: 1.7; }
-  .export-textarea:focus { outline: none; border-color: var(--highlight); }
-  .panel-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .copy-feedback { font-size: 12px; color: var(--highlight); margin-top: 8px; min-height: 16px; transition: opacity 0.3s; }
+#game-platform optgroup[label="Atari"]               { background: #f5f0e8; color: #7a5c2e; }
+#game-platform optgroup[label="Sega"]                { background: #e8f0e8; color: #2e5c2e; }
+#game-platform optgroup[label="Nintendo"]            { background: #fce8e8; color: #8c1f1f; }
+#game-platform optgroup[label="Nintendo portable"]   { background: #fce8e8; color: #8c1f1f; }
+#game-platform optgroup[label="PlayStation"]         { background: #e8ecfc; color: #1f2e8c; }
+#game-platform optgroup[label="PlayStation portable"]{ background: #e8ecfc; color: #1f2e8c; }
+#game-platform optgroup[label="Xbox"]                { background: #e8f5e8; color: #1a5c1a; }
+#game-platform optgroup[label="PC"]                  { background: #f0f0f0; color: #333; }
+#game-platform option[value="__add__"] { color: var(--highlight); font-style: italic; }
 
-  .import-row { display: flex; gap: 8px; }
-  .import-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--bg); color: var(--text); }
-  .import-input:focus { outline: none; border-color: var(--highlight); }
-  .import-input::placeholder { color: var(--muted); }
-  .import-error { font-size: 12px; color: #c0392b; margin-top: 8px; min-height: 16px; }
+.progress-wrap { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px; }
+.progress-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--highlight); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+.progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-  @media (max-width: 520px) {
-    .q-card { flex-direction: column; align-items: flex-start; }
-    .q-select { min-width: 100%; max-width: 100%; }
-    .game-input-row { flex-direction: column; }
-  }
+.questions { display: flex; flex-direction: column; gap: 8px; }
+.q-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+.q-card.answered { border-color: var(--highlight); box-shadow: 0 0 0 1px var(--highlight); }
+.q-info { flex: 1; min-width: 0; }
+.q-label { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.q-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.q-select { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; border: 1px solid var(--border); border-radius: 8px; padding: 7px 28px 7px 10px; background: var(--bg); color: var(--text); min-width: 200px; max-width: 220px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; transition: border-color 0.2s; }
+.q-select:focus { outline: none; border-color: var(--highlight); }
+.q-select.has-value { border-color: var(--highlight); }
+
+.result-section { margin-top: 1.5rem; background: var(--accent); border-radius: var(--radius); padding: 1.5rem; color: #F7F5F0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.result-label-txt { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--highlight); margin-bottom: 6px; }
+.result-score { font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 700; line-height: 1; color: #F7F5F0; }
+.result-verdict { font-size: 13px; color: rgba(247,245,240,0.85); margin-top: 6px; font-weight: 500; }
+.result-right { text-align: right; }
+.stars { font-size: 22px; letter-spacing: 2px; color: var(--highlight); margin-bottom: 6px; display: flex; align-items: center; gap: 2px; justify-content: flex-end; }
+.star-full { color: var(--highlight); }
+.star-empty { color: rgba(212,168,83,0.35); }
+.star-half { position: relative; display: inline-block; width: 1em; }
+.star-half::before { content: "★"; position: absolute; left: 0; width: 50%; overflow: hidden; color: var(--highlight); }
+.star-half::after { content: "★"; color: rgba(212,168,83,0.35); }
+.answered-count { font-size: 12px; color: rgba(247,245,240,0.5); }
+
+.actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.btn { font-family: 'DM Sans', sans-serif; font-size: 13px; border-radius: 8px; padding: 8px 16px; cursor: pointer; transition: background 0.2s, color 0.2s; border: 1px solid var(--border); background: transparent; color: var(--muted); }
+.btn:hover { background: var(--border); color: var(--text); }
+.btn-primary { background: var(--highlight); color: #1A1A18; border-color: var(--highlight); font-weight: 500; }
+.btn-primary:hover { background: #c49a45; border-color: #c49a45; color: #1A1A18; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; background: var(--highlight); border-color: var(--highlight); color: #1A1A18; }
+
+.panel { margin-top: 12px; display: none; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.panel.visible { display: block; }
+.panel-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.export-textarea { width: 100%; font-family: monospace; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--bg); color: var(--text); resize: vertical; min-height: 260px; line-height: 1.7; }
+.export-textarea:focus { outline: none; border-color: var(--highlight); }
+.panel-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.copy-feedback { font-size: 12px; color: var(--highlight); margin-top: 8px; min-height: 16px; transition: opacity 0.3s; }
+.import-row { display: flex; gap: 8px; }
+.import-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--bg); color: var(--text); }
+.import-input:focus { outline: none; border-color: var(--highlight); }
+.import-input::placeholder { color: var(--muted); }
+.import-error { font-size: 12px; color: #c0392b; margin-top: 8px; min-height: 16px; }
+
+@media (max-width: 520px) {
+  .q-card { flex-direction: column; align-items: flex-start; }
+  .q-select { min-width: 100%; max-width: 100%; }
+  .game-input-row { flex-direction: column; }
+}
+
+/* ===================== THÈME MÉDIÉVAL ===================== */
+body.medieval-active {
+  background: #e8d5a0;
+  background-image:
+    radial-gradient(ellipse at 15% 20%, rgba(180,130,40,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 75%, rgba(160,110,30,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 90%, rgba(140,90,20,0.12) 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 10%, rgba(170,120,40,0.10) 0%, transparent 40%);
+}
+body.medieval-active .theme-tabs { border-bottom-color: #c9a875; }
+body.medieval-active .theme-tab { color: #7a5020; }
+body.medieval-active .theme-tab:hover { color: #3d1500; }
+body.medieval-active .theme-tab.active.med { color: #8b4a10; border-bottom-color: #8b4a10; }
+
+/* Ornements cachés par défaut, visibles uniquement en médiéval */
+.ornament-col { display: none; }
+body.medieval-active .ornament-col {
+  display: block;
+  position: fixed;
+  top: 0; bottom: 0;
+  width: 110px;
+  pointer-events: none;
+  z-index: 10;
+}
+body.medieval-active .ornament-col svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+body.medieval-active #orn-left-wrap  { left: 0; }
+body.medieval-active #orn-right-wrap { right: 0; }
+
+.ms-outer { position: static; }
+.ms-inner { position: static; }
+.ms-center { display: block; }
+
+.ms-title-block { text-align: center; margin-bottom: 1.5rem; padding-bottom: 10px; border-bottom: 2px solid #8b4a10; position: relative; }
+.ms-title-block::after { content: '❧'; position: absolute; bottom: -11px; left: 50%; transform: translateX(-50%); background: #e8d5a0; color: #8b4a10; font-size: 16px; padding: 0 6px; }
+.ms-title { font-family: 'UnifrakturMaguntia', cursive; font-size: 28px; color: #3d1500; line-height: 1.1; letter-spacing: 0.03em; }
+.ms-subtitle { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.25em; color: #7a4010; margin-top: 4px; text-transform: uppercase; }
+
+/* Champs titre/plateforme — même hauteur que le thème moderne */
+.ms-field-row { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+.ms-field-wrap { flex: 1; }
+.ms-field-wrap-sm { width: 200px; flex-shrink: 0; }
+.ms-field-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.18em; color: #7a4010; text-transform: uppercase; margin-bottom: 4px; }
+.ms-input {
+  width: 100%; background: rgba(255,248,220,0.6);
+  border: 1px solid #c9a875; border-radius: 8px;
+  padding: 9px 14px;
+  font-family: 'IM Fell English', serif; font-size: 14px;
+  color: #1e0a00; font-style: italic;
+}
+.ms-input:focus { outline: none; border-color: #8b4a10; background: rgba(255,252,230,0.8); }
+
+.ms-sep { display: flex; align-items: center; gap: 6px; margin: 8px 0 10px; }
+.ms-sep-line { flex: 1; height: 1px; background: #8b4a10; opacity: 0.4; }
+.ms-sep-glyph { color: #8b4a10; font-size: 11px; font-family: serif; }
+
+/* Cartes critères — même hauteur/structure que .q-card */
+.ms-crit {
+  background: rgba(255,248,220,0.55);
+  border: 1px solid #c9a875;
+  border-left: 3px solid #8b4a10;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  position: relative;
+  transition: border-color 0.2s;
+}
+.ms-crit.ms-answered { border-color: #8b4a10; box-shadow: 0 0 0 1px #8b4a10; }
+.ms-crit::before { content: '✦'; position: absolute; left: -8px; top: 50%; transform: translateY(-50%); color: #c9a227; font-size: 8px; background: #e8d5a0; line-height: 1; }
+.ms-crit-info { flex: 1; min-width: 0; }
+.ms-crit-name { font-family: 'Cinzel', serif; font-size: 15px; font-weight: 700; color: #2a0f00; letter-spacing: 0.02em; margin-bottom: 2px; }
+.ms-crit-sub { font-family: 'IM Fell English', serif; font-size: 13px; color: #7a5020; font-style: italic; line-height: 1.4; }
+.ms-crit-badge {
+  font-family: 'IM Fell English', serif; font-size: 14px; font-style: italic;
+  border: 1px solid #c9a875; border-radius: 8px;
+  padding: 7px 28px 7px 10px;
+  background: rgba(255,248,220,0.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b4a10' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: #1e0a00;
+  white-space: nowrap; flex-shrink: 0; cursor: pointer;
+  width: 220px;
+  appearance: none; -webkit-appearance: none;
+}
+.ms-crit-badge:focus { outline: none; border-color: #8b4a10; }
+
+/* Barre de progression médiévale */
+.ms-progress-wrap { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px; }
+.ms-progress-bar { flex: 1; height: 3px; background: rgba(139,74,16,0.2); border-radius: 2px; overflow: hidden; }
+.ms-progress-fill { height: 100%; background: #8b4a10; border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+.ms-progress-label { font-family: 'Cinzel', serif; font-size: 12px; color: #7a4010; white-space: nowrap; letter-spacing: 0.05em; }
+
+/* Note finale — même structure que result-section */
+.ms-final {
+  margin-top: 1.5rem; background: #3d1500;
+  border-radius: var(--radius); padding: 1.5rem;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  position: relative;
+}
+.ms-final::before { content: '✦  NOTE FINALE  ✦'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #e8d5a0; color: #8b4a10; font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.2em; padding: 0 8px; white-space: nowrap; }
+.ms-final-left {}
+.ms-final-score { font-family: 'UnifrakturMaguntia', cursive; font-size: 42px; color: #f0d060; line-height: 1; }
+.ms-final-verdict { font-family: 'IM Fell English', serif; font-style: italic; font-size: 14px; color: rgba(240,208,96,0.85); margin-top: 6px; }
+.ms-final-right { text-align: right; }
+.ms-final-stars { font-size: 22px; letter-spacing: 2px; color: #c9a227; margin-bottom: 6px; display: flex; align-items: center; gap: 2px; justify-content: flex-end; }
+.ms-final-stars .star-half::before { color: #c9a227; }
+.ms-final-stars .star-half::after { color: rgba(201,162,39,0.3); }
+.ms-final-stars .star-empty { color: rgba(201,162,39,0.3); }
+.ms-final-mention { font-family: 'Cinzel', serif; font-size: 13px; color: #f0d060; letter-spacing: 0.08em; }
+.ms-final-desc { font-family: 'IM Fell English', serif; font-style: italic; font-size: 11px; color: rgba(240,208,96,0.7); margin-top: 4px; max-width: 200px; }
+
+/* Boutons — même gabarit que .actions */
+.ms-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.ms-btn { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 16px; border: 1px solid #c9a875; border-radius: 8px; background: transparent; color: #6a3a10; cursor: pointer; transition: background 0.2s; }
+.ms-btn:hover { background: rgba(139,74,16,0.1); }
+.ms-btn.p { background: #3d1500; color: #f0d060; border-color: #8b4a10; }
+.ms-btn.p:hover { background: #5a2200; }
+.ms-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Panneaux export */
+.ms-panel { margin-top: 12px; display: none; background: rgba(255,248,220,0.7); border: 1px solid #c9a875; border-radius: var(--radius); padding: 16px; }
+.ms-panel.visible { display: block; }
+.ms-panel-label { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: #7a4010; margin-bottom: 10px; }
+.ms-export-textarea { width: 100%; font-family: monospace; font-size: 12px; border: 1px solid #c9a875; border-radius: 8px; padding: 12px; background: rgba(255,252,230,0.9); color: #1e0a00; resize: vertical; min-height: 260px; line-height: 1.7; }
+.ms-copy-feedback { font-family: 'IM Fell English', serif; font-size: 12px; color: #8b4a10; font-style: italic; margin-top: 8px; min-height: 16px; transition: opacity 0.3s; }
+.ms-import-input { font-family: 'DM Sans', sans-serif; font-size: 12px; border: 1px solid #c9a875; border-radius: 8px; padding: 8px 12px; background: rgba(255,252,230,0.9); color: #1e0a00; }
+.ms-import-error { font-size: 12px; color: #8b1010; margin-top: 8px; font-style: italic; font-family: 'IM Fell English', serif; }
+
+/* Panneau plateforme médiéval */
+.ms-platform-panel { margin-top: -0.5rem; margin-bottom: 1rem; display: none; background: rgba(255,248,220,0.7); border: 1px solid #c9a875; border-radius: var(--radius); padding: 16px; }
+.ms-platform-panel.visible { display: block; }
 </style>
 </head>
 <body>
 <div class="container">
-  <header>
-    <div class="eyebrow">Test jeu vidéo</div>
-    <h1>Évaluation</h1>
-    <p class="subtitle">Note chaque critère pour obtenir ta note finale automatiquement.</p>
-  </header>
 
-  <div class="game-input-row">
-    <input class="game-input" id="game-title" type="text" placeholder="Nom du jeu (ex: Fable II)" />
-    <select class="game-input" id="game-platform" style="max-width:200px; cursor:pointer;" onchange="onPlatformChange(this)">
-      <option value="">— Plateforme —</option>
-      <optgroup label="Atari">
-        <option>Atari 2600</option>
-        <option>Atari 7800</option>
-      </optgroup>
-      <optgroup label="Sega">
-        <option>Master System</option>
-        <option>Mega Drive</option>
-        <option>Game Gear</option>
-        <option>Saturn</option>
-        <option>Dreamcast</option>
-      </optgroup>
-      <optgroup label="Nintendo">
-        <option>NES</option>
-        <option>Super NES</option>
-        <option>Nintendo 64</option>
-        <option>GameCube</option>
-        <option>Wii</option>
-        <option>Wii U</option>
-        <option>Switch</option>
-        <option>Switch 2</option>
-      </optgroup>
-      <optgroup label="Nintendo portable">
-        <option>Game Boy</option>
-        <option>Game Boy Color</option>
-        <option>Game Boy Advance</option>
-        <option>DS</option>
-        <option>3DS</option>
-        <option>Game &amp; Watch</option>
-      </optgroup>
-      <optgroup label="PlayStation">
-        <option>PS1</option>
-        <option>PS2</option>
-        <option>PS3</option>
-        <option>PS4</option>
-        <option>PS5</option>
-      </optgroup>
-      <optgroup label="PlayStation portable">
-        <option>PSP</option>
-        <option>PSP Go</option>
-        <option>PS Vita</option>
-      </optgroup>
-      <optgroup label="Xbox">
-        <option>Xbox</option>
-        <option>Xbox 360</option>
-        <option>Xbox One</option>
-        <option>Xbox Series</option>
-      </optgroup>
-      <optgroup label="PC">
-        <option>PC</option>
-        <option>PC (DOS)</option>
-      </optgroup>
-      <optgroup label="Autre">
-        <option>Autre</option>
-      </optgroup>
-      <option value="__add__">＋ Ajouter une plateforme...</option>
-    </select>
+  <!-- ONGLETS -->
+  <div class="theme-tabs">
+    <button class="theme-tab active" onclick="switchTheme('modern')">🎮 Moderne</button>
+    <button class="theme-tab med" onclick="switchTheme('medieval')">⚔️ Médiéval</button>
   </div>
 
-  <!-- Panneau ajout / suppression plateforme -->
-  <div class="panel" id="add-platform-panel" style="margin-top:-1rem; margin-bottom:1rem;">
-    <p class="panel-label">Ajouter une nouvelle plateforme</p>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <input class="import-input" id="new-platform-name" type="text" placeholder="Nom de la console (ex: Neo Geo)" style="flex:1; min-width:160px;" />
-      <select class="import-input" id="new-platform-group" style="flex:1; min-width:160px; cursor:pointer;">
-        <option value="">— Constructeur —</option>
-        <option value="Atari">Atari</option>
-        <option value="Sega">Sega</option>
-        <option value="Nintendo">Nintendo</option>
-        <option value="Nintendo portable">Nintendo portable</option>
-        <option value="PlayStation">PlayStation</option>
-        <option value="PlayStation portable">PlayStation portable</option>
-        <option value="Xbox">Xbox</option>
-        <option value="PC">PC</option>
-        <option value="Autre">Autre</option>
+  <!-- ============================================================ -->
+  <!-- THÈME MODERNE -->
+  <!-- ============================================================ -->
+  <div class="theme-content active" id="theme-modern">
+    <header>
+      <div class="eyebrow">Test jeu vidéo</div>
+      <h1 class="modern-h1">Évaluation</h1>
+      <p class="subtitle">Note chaque critère pour obtenir ta note finale automatiquement.</p>
+    </header>
+
+    <div class="game-input-row">
+      <input class="game-input" id="game-title" type="text" placeholder="Nom du jeu (ex: Fable II)" />
+      <select class="game-input" id="game-platform" style="max-width:200px; cursor:pointer;" onchange="onPlatformChange(this)">
+        <option value="">— Plateforme —</option>
+        <optgroup label="Atari"><option>Atari 2600</option><option>Atari 7800</option></optgroup>
+        <optgroup label="Sega"><option>Master System</option><option>Mega Drive</option><option>Game Gear</option><option>Saturn</option><option>Dreamcast</option></optgroup>
+        <optgroup label="Nintendo"><option>NES</option><option>Super NES</option><option>Nintendo 64</option><option>GameCube</option><option>Wii</option><option>Wii U</option><option>Switch</option><option>Switch 2</option></optgroup>
+        <optgroup label="Nintendo portable"><option>Game Boy</option><option>Game Boy Color</option><option>Game Boy Advance</option><option>DS</option><option>3DS</option><option>Game &amp; Watch</option></optgroup>
+        <optgroup label="PlayStation"><option>PS1</option><option>PS2</option><option>PS3</option><option>PS4</option><option>PS5</option></optgroup>
+        <optgroup label="PlayStation portable"><option>PSP</option><option>PSP Go</option><option>PS Vita</option></optgroup>
+        <optgroup label="Xbox"><option>Xbox</option><option>Xbox 360</option><option>Xbox One</option><option>Xbox Series</option></optgroup>
+        <optgroup label="PC"><option>PC</option><option>PC (DOS)</option></optgroup>
+        <optgroup label="Autre"><option>Autre</option></optgroup>
+        <option value="__add__">＋ Ajouter une plateforme...</option>
       </select>
-      <button class="btn btn-primary" onclick="addCustomPlatform()">Ajouter</button>
-      <button class="btn" onclick="closePlatformPanel()">Annuler</button>
     </div>
-    <div class="import-error" id="add-platform-error"></div>
 
-    <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
-      <p class="panel-label">Supprimer une plateforme</p>
+    <div class="panel" id="add-platform-panel" style="margin-top:-1rem; margin-bottom:1rem;">
+      <p class="panel-label">Ajouter une nouvelle plateforme</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <select class="import-input" id="delete-platform-select" style="flex:1; min-width:180px; cursor:pointer;">
-          <option value="">— Choisir une plateforme —</option>
+        <input class="import-input" id="new-platform-name" type="text" placeholder="Nom de la console (ex: Neo Geo)" style="flex:1; min-width:160px;" />
+        <select class="import-input" id="new-platform-group" style="flex:1; min-width:160px; cursor:pointer;">
+          <option value="">— Constructeur —</option>
+          <option value="Atari">Atari</option><option value="Sega">Sega</option>
+          <option value="Nintendo">Nintendo</option><option value="Nintendo portable">Nintendo portable</option>
+          <option value="PlayStation">PlayStation</option><option value="PlayStation portable">PlayStation portable</option>
+          <option value="Xbox">Xbox</option><option value="PC">PC</option><option value="Autre">Autre</option>
         </select>
-        <button class="btn" id="delete-platform-btn" onclick="deleteCustomPlatform()" style="color:#c0392b; border-color:#e8b4b0;" onmouseover="this.style.background='#fce8e8'" onmouseout="this.style.background='transparent'">Supprimer</button>
+        <button class="btn btn-primary" onclick="addCustomPlatform()">Ajouter</button>
+        <button class="btn" onclick="closePlatformPanel()">Annuler</button>
       </div>
-      <div class="import-error" id="delete-platform-error"></div>
+      <div class="import-error" id="add-platform-error"></div>
+      <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+        <p class="panel-label">Supprimer une plateforme</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="import-input" id="delete-platform-select" style="flex:1; min-width:180px; cursor:pointer;"><option value="">— Choisir une plateforme —</option></select>
+          <button class="btn" onclick="deleteCustomPlatform()" style="color:#c0392b; border-color:#e8b4b0;" onmouseover="this.style.background='#fce8e8'" onmouseout="this.style.background='transparent'">Supprimer</button>
+        </div>
+        <div class="import-error" id="delete-platform-error"></div>
+      </div>
     </div>
-  </div>
 
-  <div class="progress-wrap">
-    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
-    <span class="progress-label" id="progress-label">0 / 8</span>
-  </div>
-
-  <div class="questions" id="questions"></div>
-
-  <div class="result-section">
-    <div>
-      <div class="result-label-txt">Note finale</div>
-      <div class="result-score" id="final-score">—</div>
-      <div class="result-verdict" id="verdict">Réponds à toutes les questions</div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      <span class="progress-label" id="progress-label">0 / 8</span>
     </div>
-    <div class="result-right">
-      <div class="stars" id="stars">☆☆☆☆☆</div>
-      <div class="answered-count" id="answered-count">0 / 8 questions</div>
+    <div class="questions" id="questions"></div>
+    <div class="result-section">
+      <div>
+        <div class="result-label-txt">Note finale</div>
+        <div class="result-score" id="final-score">—</div>
+        <div class="result-verdict" id="verdict">Réponds à toutes les questions</div>
+      </div>
+      <div class="result-right">
+        <div class="stars" id="stars"><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span></div>
+        <div class="answered-count" id="answered-count">0 / 8 questions</div>
+      </div>
     </div>
-  </div>
-
-  <div class="actions">
-    <button class="btn btn-primary" id="export-btn" onclick="exportResults()" disabled>↓ Exporter mes résultats</button>
-    <button class="btn" onclick="resetForm()">↺ Réinitialiser</button>
-  </div>
-
-  <div class="panel" id="export-panel">
-    <p class="panel-label">Copie ce texte pour l'ajouter à ton historique Notion :</p>
-    <textarea class="export-textarea" id="export-textarea" readonly></textarea>
-    <div class="panel-actions">
-      <button class="btn btn-primary" onclick="copyText()">Copier le texte Notion</button>
-      <button class="btn" onclick="copyCode()">Copier le code de sauvegarde</button>
+    <div class="actions">
+      <button class="btn btn-primary" id="export-btn" onclick="exportResults()" disabled>↓ Exporter mes résultats</button>
+      <button class="btn" onclick="resetForm()">↺ Réinitialiser</button>
     </div>
-    <div class="copy-feedback" id="copy-feedback"></div>
-  </div>
+    <div class="panel" id="export-panel">
+      <p class="panel-label">Copie ce texte pour l'ajouter à ton historique Notion :</p>
+      <textarea class="export-textarea" id="export-textarea" readonly></textarea>
+      <div class="panel-actions">
+        <button class="btn btn-primary" onclick="copyText('export-textarea','copy-feedback')">Copier le texte Notion</button>
+        <button class="btn" onclick="copyCode()">Copier le code de sauvegarde</button>
+      </div>
+      <div class="copy-feedback" id="copy-feedback"></div>
+    </div>
+  </div><!-- fin theme-modern -->
 
+  <!-- ============================================================ -->
+  <!-- THÈME MÉDIÉVAL -->
+  <!-- ============================================================ -->
+  <div class="theme-content" id="theme-medieval">
+    <div class="ms-outer">
+      <div class="ms-inner">
 
-</div>
+        <!-- ORNEMENT GAUCHE -->
+        <div class="ornament-col" id="orn-left-wrap">
+          <svg id="orn-left" viewBox="0 0 80 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <path d="M40 10 C40 10 38 80 40 350 C42 620 40 690 40 690" stroke="#7a3a08" stroke-width="2.5" fill="none"/>
+            <rect x="4" y="4" width="72" height="72" rx="2" fill="#1a3a7a" stroke="#c9a227" stroke-width="2"/>
+            <rect x="10" y="10" width="60" height="60" rx="1" fill="none" stroke="#c9a227" stroke-width="1" stroke-dasharray="3,3"/>
+            <circle cx="40" cy="40" r="22" fill="#c9a227" opacity="0.9"/>
+            <circle cx="40" cy="40" r="18" fill="#1a3a7a"/>
+            <text x="40" y="50" text-anchor="middle" font-family="UnifrakturMaguntia,serif" font-size="26" fill="#f0d060">G</text>
+            <path d="M20 76 C10 90 5 110 15 120 C25 130 35 115 30 100" stroke="#6a3a08" stroke-width="1.5" fill="none"/>
+            <ellipse cx="12" cy="115" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(-30 12 115)"/>
+            <ellipse cx="28" cy="102" rx="6" ry="3.5" fill="#7a9a30" opacity="0.8" transform="rotate(20 28 102)"/>
+            <path d="M60 76 C70 90 75 110 65 120 C55 130 45 115 50 100" stroke="#6a3a08" stroke-width="1.5" fill="none"/>
+            <ellipse cx="68" cy="115" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(30 68 115)"/>
+            <ellipse cx="52" cy="102" rx="6" ry="3.5" fill="#7a9a30" opacity="0.8" transform="rotate(-20 52 102)"/>
+            <path d="M55 18 C60 12 70 14 68 20 C66 26 58 24 55 18Z" fill="#8b2010" opacity="0.7"/>
+            <circle cx="70" cy="14" r="3" fill="#c9a227"/>
+            <path d="M40 140 C25 155 10 170 20 185 C30 200 45 185 40 170" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="14" cy="190" rx="6" ry="3.5" fill="#8b1010" opacity="0.75" transform="rotate(-15 14 190)"/>
+            <ellipse cx="22" cy="210" rx="5" ry="3" fill="#5a7a20" opacity="0.8" transform="rotate(25 22 210)"/>
+            <ellipse cx="38" cy="172" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(-10 38 172)"/>
+            <path d="M40 220 C55 235 70 250 60 265 C50 280 35 265 40 250" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="64" cy="262" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(30 64 262)"/>
+            <ellipse cx="42" cy="252" rx="7" ry="4" fill="#7a9a30" opacity="0.8" transform="rotate(-15 42 252)"/>
+            <circle cx="68" cy="248" r="4" fill="#c85020" opacity="0.7"/>
+            <circle cx="68" cy="248" r="2" fill="#f0d060" opacity="0.9"/>
+            <path d="M40 300 C22 318 8 338 18 352 C28 366 44 352 40 336" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="13" cy="348" rx="7" ry="4" fill="#8b1010" opacity="0.7" transform="rotate(-20 13 348)"/>
+            <ellipse cx="36" cy="338" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(10 36 338)"/>
+            <path d="M40 370 C58 388 72 408 62 422 C52 436 36 422 40 406" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="66" cy="418" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(25 66 418)"/>
+            <ellipse cx="42" cy="408" rx="7" ry="4" fill="#7a9a30" opacity="0.8" transform="rotate(-10 42 408)"/>
+            <path d="M62 390 C70 385 76 390 74 396 C72 402 64 400 62 394Z" fill="#1a3a7a" opacity="0.8"/>
+            <circle cx="75" cy="388" r="3" fill="#c9a227"/>
+            <path d="M74 386 C78 380 82 382 80 388" stroke="#5a7a20" stroke-width="1.5" fill="none"/>
+            <path d="M40 440 C28 460 12 475 18 490 C24 505 38 495 40 480" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="16" cy="488" rx="6" ry="3.5" fill="#8b1010" opacity="0.7" transform="rotate(-25 16 488)"/>
+            <ellipse cx="38" cy="482" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(5 38 482)"/>
+            <path d="M40 510 C54 528 68 545 60 558 C52 571 38 560 40 545" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="63" cy="554" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(30 63 554)"/>
+            <ellipse cx="42" cy="547" rx="7" ry="4" fill="#7a9a30" opacity="0.8" transform="rotate(-5 42 547)"/>
+            <path d="M40 130 L43 135 L40 140 L37 135Z" fill="#c9a227"/>
+            <path d="M40 210 L43 215 L40 220 L37 215Z" fill="#c9a227"/>
+            <path d="M40 290 L43 295 L40 300 L37 295Z" fill="#c9a227"/>
+            <path d="M40 365 L43 370 L40 375 L37 370Z" fill="#c9a227"/>
+            <path d="M40 435 L43 440 L40 445 L37 440Z" fill="#c9a227"/>
+            <path d="M40 505 L43 510 L40 515 L37 510Z" fill="#c9a227"/>
+            <path d="M40 580 C28 590 20 610 30 625 C38 636 42 636 50 625 C60 610 52 590 40 580Z" fill="#6a1a7a" stroke="#c9a227" stroke-width="1.5"/>
+            <text x="40" y="612" text-anchor="middle" font-family="serif" font-size="9" fill="#f0d060">✦</text>
+            <path d="M22 635 C15 625 18 612 26 618" stroke="#1a6a3a" stroke-width="1.5" fill="none"/>
+            <circle cx="18" cy="628" r="3.5" fill="#1a6a3a" opacity="0.7"/>
+            <circle cx="18" cy="628" r="1.5" fill="#c9a227"/>
+            <path d="M58 635 C65 625 62 612 54 618" stroke="#1a6a3a" stroke-width="1.5" fill="none"/>
+            <circle cx="62" cy="628" r="3.5" fill="#1a6a3a" opacity="0.7"/>
+            <circle cx="62" cy="628" r="1.5" fill="#c9a227"/>
+            <path d="M40 640 C36 660 38 680 40 690" stroke="#7a3a08" stroke-width="2" fill="none"/>
+            <path d="M40 690 L35 682 L40 695 L45 682Z" fill="#8b4a10"/>
+          </svg>
+        </div>
+
+        <!-- CONTENU MÉDIÉVAL -->
+        <div class="ms-center">
+          <div class="ms-title-block">
+            <div class="ms-title">Grimoire des Évaluations</div>
+            <div class="ms-subtitle">⸻ Chroniques du Joueur ⸻</div>
+          </div>
+
+          <div class="ms-field-row">
+            <div class="ms-field-wrap">
+              <div class="ms-field-label">Titre du jeu</div>
+              <input class="ms-input" id="ms-game-title" type="text" placeholder="Nom du jeu..." />
+            </div>
+            <div class="ms-field-wrap-sm">
+              <div class="ms-field-label">Plateforme</div>
+              <select class="ms-input" id="ms-game-platform" onchange="onMsPlatformChange(this)">
+                <option value="">— Plateforme —</option>
+                <optgroup label="Atari"><option>Atari 2600</option><option>Atari 7800</option></optgroup>
+                <optgroup label="Sega"><option>Master System</option><option>Mega Drive</option><option>Game Gear</option><option>Saturn</option><option>Dreamcast</option></optgroup>
+                <optgroup label="Nintendo"><option>NES</option><option>Super NES</option><option>Nintendo 64</option><option>GameCube</option><option>Wii</option><option>Wii U</option><option>Switch</option><option>Switch 2</option></optgroup>
+                <optgroup label="Nintendo portable"><option>Game Boy</option><option>Game Boy Color</option><option>Game Boy Advance</option><option>DS</option><option>3DS</option><option>Game &amp; Watch</option></optgroup>
+                <optgroup label="PlayStation"><option>PS1</option><option>PS2</option><option>PS3</option><option>PS4</option><option>PS5</option></optgroup>
+                <optgroup label="PlayStation portable"><option>PSP</option><option>PSP Go</option><option>PS Vita</option></optgroup>
+                <optgroup label="Xbox"><option>Xbox</option><option>Xbox 360</option><option>Xbox One</option><option>Xbox Series</option></optgroup>
+                <optgroup label="PC"><option>PC</option><option>PC (DOS)</option></optgroup>
+                <optgroup label="Autre"><option>Autre</option></optgroup>
+                <option value="__add_ms__">＋ Ajouter...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Panneau plateforme médiéval -->
+          <div class="ms-platform-panel" id="ms-platform-panel">
+            <div class="ms-panel-label">Ajouter une plateforme</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input class="ms-import-input" id="ms-new-platform-name" type="text" placeholder="Nom de la console..." style="flex:1; min-width:140px;" />
+              <select class="ms-import-input" id="ms-new-platform-group" style="flex:1; min-width:140px; cursor:pointer;">
+                <option value="">— Constructeur —</option>
+                <option value="Atari">Atari</option><option value="Sega">Sega</option>
+                <option value="Nintendo">Nintendo</option><option value="Nintendo portable">Nintendo portable</option>
+                <option value="PlayStation">PlayStation</option><option value="PlayStation portable">PlayStation portable</option>
+                <option value="Xbox">Xbox</option><option value="PC">PC</option><option value="Autre">Autre</option>
+              </select>
+              <button class="ms-btn p" onclick="addMsPlatform()" style="font-size:9px; padding:6px 12px;">Ajouter</button>
+              <button class="ms-btn" onclick="closeMsPlatformPanel()" style="font-size:9px; padding:6px 12px;">Annuler</button>
+            </div>
+            <div class="ms-import-error" id="ms-platform-error"></div>
+            <div style="margin-top:12px; padding-top:12px; border-top:1px solid #c9a875;">
+              <div class="ms-panel-label">Supprimer une plateforme</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select class="ms-import-input" id="ms-delete-platform-select" style="flex:1; min-width:160px;"><option value="">— Choisir —</option></select>
+                <button class="ms-btn" onclick="deleteMsPlatform()" style="font-size:9px; padding:6px 12px; color:#8b1010; border-color:#c9a875;">Supprimer</button>
+              </div>
+              <div class="ms-import-error" id="ms-delete-platform-error"></div>
+            </div>
+          </div>
+
+          <div class="ms-sep"><div class="ms-sep-line"></div><div class="ms-sep-glyph">❧</div><div class="ms-sep-line"></div></div>
+
+          <div class="ms-progress-wrap">
+            <div class="ms-progress-bar"><div class="ms-progress-fill" id="ms-progress"></div></div>
+            <span class="ms-progress-label" id="ms-progress-label">0 / 8</span>
+          </div>
+
+          <div id="ms-questions"></div>
+
+          <div class="ms-sep"><div class="ms-sep-line"></div><div class="ms-sep-glyph">❧</div><div class="ms-sep-line"></div></div>
+
+          <div class="ms-final">
+            <div class="ms-final-left">
+              <div class="ms-final-score" id="ms-final-score">—</div>
+              <div class="ms-final-verdict" id="ms-verdict">Réponds à toutes les questions</div>
+            </div>
+            <div class="ms-final-right">
+              <div class="ms-final-stars stars" id="ms-stars"><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span></div>
+              <div class="ms-final-mention" id="ms-mention"></div>
+            </div>
+          </div>
+
+          <div class="ms-btns">
+            <button class="ms-btn p" id="ms-export-btn" onclick="msExportResults()" disabled>⬇ Exporter</button>
+            <button class="ms-btn" onclick="resetForm()">↺ Réinitialiser</button>
+          </div>
+
+          <div class="ms-panel" id="ms-export-panel">
+            <div class="ms-panel-label">Copie ce texte pour Notion :</div>
+            <textarea class="ms-export-textarea" id="ms-export-textarea" readonly></textarea>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <button class="ms-btn p" onclick="copyText('ms-export-textarea','ms-copy-feedback')">Copier</button>
+              <button class="ms-btn" onclick="msCopyCode()">Code de sauvegarde</button>
+            </div>
+            <div class="ms-copy-feedback" id="ms-copy-feedback"></div>
+          </div>
+        </div><!-- fin ms-center -->
+
+        <!-- ORNEMENT DROITE -->
+        <div class="ornament-col" id="orn-right-wrap">
+          <svg viewBox="0 0 80 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="transform:scaleX(-1)">
+            <path d="M40 10 C40 10 38 80 40 350 C42 620 40 690 40 690" stroke="#7a3a08" stroke-width="2.5" fill="none"/>
+            <rect x="4" y="4" width="72" height="72" rx="2" fill="#8b1010" stroke="#c9a227" stroke-width="2"/>
+            <rect x="10" y="10" width="60" height="60" rx="1" fill="none" stroke="#c9a227" stroke-width="1" stroke-dasharray="3,3"/>
+            <circle cx="40" cy="40" r="22" fill="#c9a227" opacity="0.9"/><circle cx="40" cy="40" r="18" fill="#8b1010"/>
+            <text x="40" y="50" text-anchor="middle" font-family="UnifrakturMaguntia,serif" font-size="22" fill="#f0d060">✦</text>
+            <path d="M20 76 C10 90 5 110 15 120 C25 130 35 115 30 100" stroke="#6a3a08" stroke-width="1.5" fill="none"/>
+            <ellipse cx="12" cy="115" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(-30 12 115)"/>
+            <ellipse cx="28" cy="102" rx="6" ry="3.5" fill="#7a9a30" opacity="0.8" transform="rotate(20 28 102)"/>
+            <path d="M60 76 C70 90 75 110 65 120 C55 130 45 115 50 100" stroke="#6a3a08" stroke-width="1.5" fill="none"/>
+            <ellipse cx="68" cy="115" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(30 68 115)"/>
+            <ellipse cx="52" cy="102" rx="6" ry="3.5" fill="#7a9a30" opacity="0.8" transform="rotate(-20 52 102)"/>
+            <path d="M55 18 C60 12 70 14 68 20 C66 26 58 24 55 18Z" fill="#1a3a7a" opacity="0.7"/><circle cx="70" cy="14" r="3" fill="#c9a227"/>
+            <path d="M40 140 C25 155 10 170 20 185 C30 200 45 185 40 170" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="14" cy="190" rx="6" ry="3.5" fill="#c85020" opacity="0.75" transform="rotate(-15 14 190)"/>
+            <ellipse cx="22" cy="210" rx="5" ry="3" fill="#5a7a20" opacity="0.8" transform="rotate(25 22 210)"/>
+            <ellipse cx="38" cy="172" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(-10 38 172)"/>
+            <path d="M40 220 C55 235 70 250 60 265 C50 280 35 265 40 250" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="64" cy="262" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(30 64 262)"/>
+            <ellipse cx="42" cy="252" rx="7" ry="4" fill="#7a9a30" opacity="0.8" transform="rotate(-15 42 252)"/>
+            <circle cx="68" cy="248" r="4" fill="#6a1a7a" opacity="0.7"/><circle cx="68" cy="248" r="2" fill="#f0d060" opacity="0.9"/>
+            <path d="M40 300 C22 318 8 338 18 352 C28 366 44 352 40 336" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="13" cy="348" rx="7" ry="4" fill="#8b1010" opacity="0.7" transform="rotate(-20 13 348)"/>
+            <ellipse cx="36" cy="338" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(10 36 338)"/>
+            <path d="M40 370 C58 388 72 408 62 422 C52 436 36 422 40 406" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="66" cy="418" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(25 66 418)"/>
+            <ellipse cx="42" cy="408" rx="7" ry="4" fill="#7a9a30" opacity="0.8" transform="rotate(-10 42 408)"/>
+            <path d="M62 390 C70 385 76 390 74 396 C72 402 64 400 62 394Z" fill="#8b1010" opacity="0.8"/><circle cx="75" cy="388" r="3" fill="#c9a227"/>
+            <path d="M74 386 C78 380 82 382 80 388" stroke="#5a7a20" stroke-width="1.5" fill="none"/>
+            <path d="M40 440 C28 460 12 475 18 490 C24 505 38 495 40 480" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="16" cy="488" rx="6" ry="3.5" fill="#c85020" opacity="0.7" transform="rotate(-25 16 488)"/>
+            <ellipse cx="38" cy="482" rx="7" ry="4" fill="#5a7a20" opacity="0.85" transform="rotate(5 38 482)"/>
+            <path d="M40 510 C54 528 68 545 60 558 C52 571 38 560 40 545" stroke="#6a3a08" stroke-width="1.2" fill="none"/>
+            <ellipse cx="63" cy="554" rx="6" ry="3.5" fill="#5a7a20" opacity="0.85" transform="rotate(30 63 554)"/>
+            <ellipse cx="42" cy="547" rx="7" ry="4" fill="#7a9a30" opacity="0.8" transform="rotate(-5 42 547)"/>
+            <path d="M40 130 L43 135 L40 140 L37 135Z" fill="#c9a227"/>
+            <path d="M40 210 L43 215 L40 220 L37 215Z" fill="#c9a227"/>
+            <path d="M40 290 L43 295 L40 300 L37 295Z" fill="#c9a227"/>
+            <path d="M40 365 L43 370 L40 375 L37 370Z" fill="#c9a227"/>
+            <path d="M40 435 L43 440 L40 445 L37 440Z" fill="#c9a227"/>
+            <path d="M40 505 L43 510 L40 515 L37 510Z" fill="#c9a227"/>
+            <path d="M40 580 C28 590 20 610 30 625 C38 636 42 636 50 625 C60 610 52 590 40 580Z" fill="#1a3a7a" stroke="#c9a227" stroke-width="1.5"/>
+            <text x="40" y="612" text-anchor="middle" font-family="serif" font-size="9" fill="#f0d060">✦</text>
+            <path d="M22 635 C15 625 18 612 26 618" stroke="#1a6a3a" stroke-width="1.5" fill="none"/>
+            <circle cx="18" cy="628" r="3.5" fill="#1a6a3a" opacity="0.7"/><circle cx="18" cy="628" r="1.5" fill="#c9a227"/>
+            <path d="M58 635 C65 625 62 612 54 618" stroke="#1a6a3a" stroke-width="1.5" fill="none"/>
+            <circle cx="62" cy="628" r="3.5" fill="#1a6a3a" opacity="0.7"/><circle cx="62" cy="628" r="1.5" fill="#c9a227"/>
+            <path d="M40 640 C36 660 38 680 40 690" stroke="#7a3a08" stroke-width="2" fill="none"/>
+            <path d="M40 690 L35 682 L40 695 L45 682Z" fill="#8b4a10"/>
+          </svg>
+        </div>
+
+      </div><!-- fin ms-inner -->
+    </div><!-- fin ms-outer -->
+  </div><!-- fin theme-medieval -->
+
+</div><!-- fin container -->
 
 <script>
 const questions = [
   { id: "gameplay", label: "Gameplay", desc: "Le jeu était-il agréable à jouer ?", options: [
-    [5,   "Gameplay exemplaire, référence du genre"],
-    [4.5, "Excellentes sensations, difficile de s'arrêter"],
-    [4,   "Gameplay fluide et très plaisant"],
-    [3.5, "Très bon confort de jeu"],
-    [3,   "Agréable malgré quelques défauts"],
-    [2.5, "Correct sans être fun"],
-    [2,   "Jouable mais peu plaisant"],
-    [1.5, "Idées intéressantes mais sensations désagréables"],
-    [1,   "Frustrant, mauvais contrôles, peu jouable"]
+    [5,"Gameplay exemplaire, référence du genre"],[4.5,"Excellentes sensations, difficile de s'arrêter"],
+    [4,"Gameplay fluide et très plaisant"],[3.5,"Très bon confort de jeu"],[3,"Agréable malgré quelques défauts"],
+    [2.5,"Correct sans être fun"],[2,"Jouable mais peu plaisant"],[1.5,"Idées intéressantes mais sensations désagréables"],[1,"Frustrant, mauvais contrôles, peu jouable"]
   ]},
   { id: "histoire", label: "Histoire", desc: "Le scénario était-il intéressant ?", options: [
-    [5,   "Scénario exceptionnel et mémorable"],
-    [4.5, "Récit marquant émotionnellement"],
-    [4,   "Très bonne histoire immersive"],
-    [3.5, "Narration prenante"],
-    [3,   "Histoire intéressante"],
-    [2.5, "Correct mais peu marquant"],
-    [2,   "Basique ou oubliable"],
-    [1.5, "Peu engageant"],
-    [1,   "Incompréhensible ou sans intérêt"]
+    [5,"Scénario exceptionnel et mémorable"],[4.5,"Récit marquant émotionnellement"],
+    [4,"Très bonne histoire immersive"],[3.5,"Narration prenante"],[3,"Histoire intéressante"],
+    [2.5,"Correct mais peu marquant"],[2,"Basique ou oubliable"],[1.5,"Peu engageant"],[1,"Incompréhensible ou sans intérêt"]
   ]},
   { id: "duree", label: "Durée de vie", desc: "La durée de jeu était-elle satisfaisante ?", options: [
-    [5,   "Contenu exceptionnel, parfaitement maîtrisé"],
-    [4.5, "Très riche avec bonne rejouabilité"],
-    [4,   "Expérience complète et satisfaisante"],
-    [3.5, "Bon équilibre contenu/temps"],
-    [3,   "Durée correcte"],
-    [2.5, "Acceptable"],
-    [2,   "Contenu insuffisant ou répétitif"],
-    [1.5, "Mauvais équilibre"],
-    [1,   "Beaucoup trop court ou inutilement long"]
+    [5,"Contenu exceptionnel, parfaitement maîtrisé"],[4.5,"Très riche avec bonne rejouabilité"],
+    [4,"Expérience complète et satisfaisante"],[3.5,"Bon équilibre contenu/temps"],[3,"Durée correcte"],
+    [2.5,"Acceptable"],[2,"Contenu insuffisant ou répétitif"],[1.5,"Mauvais équilibre"],[1,"Beaucoup trop court ou inutilement long"]
   ]},
   { id: "graphismes", label: "Graphismes / Ambiance", desc: "Est-ce que l'univers m'a plu ?", options: [
-    [5,   "Univers inoubliable"],
-    [4.5, "Très forte identité visuelle"],
-    [4,   "Direction artistique marquante"],
-    [3.5, "Univers immersif"],
-    [3,   "Ambiance réussie"],
-    [2.5, "Univers acceptable"],
-    [2,   "Correct mais générique"],
-    [1.5, "Manque d'identité"],
-    [1,   "Peu inspiré ou désagréable"]
+    [5,"Univers inoubliable"],[4.5,"Très forte identité visuelle"],
+    [4,"Direction artistique marquante"],[3.5,"Univers immersif"],[3,"Ambiance réussie"],
+    [2.5,"Univers acceptable"],[2,"Correct mais générique"],[1.5,"Manque d'identité"],[1,"Peu inspiré ou désagréable"]
   ]},
   { id: "musique", label: "Musique", desc: "Est-ce que la bande-son était mémorable ?", options: [
-    [5,   "OST exceptionnelle"],
-    [4.5, "Musiques mémorables"],
-    [4,   "Bande-son marquante"],
-    [3.5, "Musiques appréciables"],
-    [3,   "Bonne ambiance sonore"],
-    [2.5, "Correcte"],
-    [2,   "Discrète ou oubliable"],
-    [1.5, "Peu adaptée"],
-    [1,   "Mauvaise ou gênante"]
+    [5,"OST exceptionnelle"],[4.5,"Musiques mémorables"],
+    [4,"Bande-son marquante"],[3.5,"Musiques appréciables"],[3,"Bonne ambiance sonore"],
+    [2.5,"Correcte"],[2,"Discrète ou oubliable"],[1.5,"Peu adaptée"],[1,"Mauvaise ou gênante"]
   ]},
   { id: "combats", label: "Combats / Mécaniques", desc: "Le jeu renouvelait-il ses mécaniques régulièrement ?", options: [
-    [5,   "Mécaniques riches et excellentes"],
-    [4.5, "Renouvellement intelligent"],
-    [4,   "Variété constante"],
-    [3.5, "Mécaniques bien renouvelées"],
-    [3,   "Bonne diversité globale"],
-    [2.5, "Variété limitée"],
-    [2,   "Manque de renouvellement"],
-    [1.5, "Peu de variété"],
-    [1,   "Très répétitif"]
+    [5,"Mécaniques riches et excellentes"],[4.5,"Renouvellement intelligent"],
+    [4,"Variété constante"],[3.5,"Mécaniques bien renouvelées"],[3,"Bonne diversité globale"],
+    [2.5,"Variété limitée"],[2,"Manque de renouvellement"],[1.5,"Peu de variété"],[1,"Très répétitif"]
   ]},
   { id: "technique", label: "Technique", desc: "Les bugs ont-ils gêné l'expérience ?", options: [
-    [5,   "Technique parfaite"],
-    [4.5, "Quasi irréprochable"],
-    [4,   "Expérience propre"],
-    [3.5, "Très peu de soucis"],
-    [3,   "Globalement stable"],
-    [2.5, "Quelques gênes"],
-    [2,   "Problèmes visibles"],
-    [1.5, "Bugs fréquents"],
-    [1,   "Très nombreux problèmes"]
+    [5,"Technique parfaite"],[4.5,"Quasi irréprochable"],
+    [4,"Expérience propre"],[3.5,"Très peu de soucis"],[3,"Globalement stable"],
+    [2.5,"Quelques gênes"],[2,"Problèmes visibles"],[1.5,"Bugs fréquents"],[1,"Très nombreux problèmes"]
   ]},
   { id: "plaisir", label: "Plaisir global", desc: "Ai-je vraiment aimé le jeu ?", options: [
-    [5,   "Expérience marquante / incontournable"],
-    [4.5, "Coup de cœur"],
-    [4,   "Jeu fortement recommandé"],
-    [3.5, "Très bon souvenir"],
-    [3,   "Bon moment"],
-    [2.5, "Mitigé"],
-    [2,   "Décevant"],
-    [1.5, "Peu apprécié"],
-    [1,   "Mauvaise expérience"]
+    [5,"Expérience marquante / incontournable"],[4.5,"Coup de cœur"],
+    [4,"Jeu fortement recommandé"],[3.5,"Très bon souvenir"],[3,"Bon moment"],
+    [2.5,"Mitigé"],[2,"Décevant"],[1.5,"Peu apprécié"],[1,"Mauvaise expérience"]
   ]}
 ];
 
 const globalDesc = {
-  1:   "NUL — Quasi injouable, aucune qualité notable",
-  1.5: "TRÈS MAUVAIS — Quasi aucune qualité, très difficile à apprécier",
-  2:   "MAUVAIS — Gros défauts qui gâchent l'expérience",
-  2.5: "DÉCEVANT — De bonnes idées gâchées par de vrais défauts",
-  3:   "CORRECT — Sympa sans plus, oubliable mais pas désagréable",
-  3.5: "BON — Agréable à jouer, mais des lacunes visibles",
-  4:   "TRÈS BON — Quelques défauts mineurs, mais franchement recommandable",
-  4.5: "EXCELLENT — Quasi parfait, un ou deux défauts imperceptibles",
-  5:   "CHEF-D'ŒUVRE — Expérience inoubliable, référence absolue du genre"
+  1:"NUL — Quasi injouable, aucune qualité notable",
+  1.5:"TRÈS MAUVAIS — Quasi aucune qualité, très difficile à apprécier",
+  2:"MAUVAIS — Gros défauts qui gâchent l'expérience",
+  2.5:"DÉCEVANT — De bonnes idées gâchées par de vrais défauts",
+  3:"CORRECT — Sympa sans plus, oubliable mais pas désagréable",
+  3.5:"BON — Agréable à jouer, mais des lacunes visibles",
+  4:"TRÈS BON — Quelques défauts mineurs, mais franchement recommandable",
+  4.5:"EXCELLENT — Quasi parfait, un ou deux défauts imperceptibles",
+  5:"CHEF-D'ŒUVRE — Expérience inoubliable, référence absolue du genre"
 };
 
+/* -------- ONGLETS -------- */
+function switchTheme(name) {
+  document.querySelectorAll('.theme-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.theme-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('theme-' + name).classList.add('active');
+  document.querySelectorAll('.theme-tab').forEach(el => {
+    if (el.getAttribute('onclick').includes(name)) el.classList.add('active');
+  });
+  if (name === 'medieval') {
+    document.body.classList.add('medieval-active');
+    syncMedievalFromModern();
+    setTimeout(adjustOrnamentHeight, 100);
+  } else {
+    document.body.classList.remove('medieval-active');
+  }
+}
+
+/* -------- SYNC DONNÉES -------- */
+function syncMedievalFromModern() {
+  const title = document.getElementById('game-title').value;
+  const plat  = document.getElementById('game-platform').value;
+  if (title) document.getElementById('ms-game-title').value = title;
+  if (plat)  {
+    const msSel = document.getElementById('ms-game-platform');
+    for (const o of msSel.options) { if (o.value === plat || o.text === plat) { msSel.value = o.value; break; } }
+  }
+  questions.forEach(q => {
+    const src = document.getElementById('sel-' + q.id);
+    const dst = document.getElementById('ms-sel-' + q.id);
+    if (src && dst) {
+      dst.value = src.value;
+      if (dst.value) dst.closest('.ms-crit').classList.add('ms-answered');
+      else dst.closest('.ms-crit').classList.remove('ms-answered');
+    }
+  });
+  msCompute();
+}
+
+function syncModernFromMedieval() {
+  const title = document.getElementById('ms-game-title').value;
+  const plat  = document.getElementById('ms-game-platform').value;
+  if (title) document.getElementById('game-title').value = title;
+  if (plat) document.getElementById('game-platform').value = plat;
+  questions.forEach(q => {
+    const src = document.getElementById('ms-sel-' + q.id);
+    const dst = document.getElementById('sel-' + q.id);
+    if (src && dst) {
+      dst.value = src.value;
+      if (dst.value) { dst.classList.add('has-value'); document.getElementById('card-' + q.id).classList.add('answered'); }
+      else { dst.classList.remove('has-value'); document.getElementById('card-' + q.id).classList.remove('answered'); }
+    }
+  });
+  compute();
+}
+
+/* -------- CONSTRUCTION FORMULAIRE MODERNE -------- */
 function buildForm() {
   const container = document.getElementById("questions");
   questions.forEach(q => {
     const card = document.createElement("div");
-    card.className = "q-card";
-    card.id = "card-" + q.id;
-    const opts = q.options.map(([n, label]) =>
-      `<option value="${n}">${n} ⭐ — ${label}</option>`
-    ).join("");
+    card.className = "q-card"; card.id = "card-" + q.id;
+    const opts = q.options.map(([n, label]) => `<option value="${n}">${n} ⭐ — ${label}</option>`).join("");
     card.innerHTML = `
-      <div class="q-info">
-        <div class="q-label">${q.label}</div>
-        <div class="q-desc">${q.desc}</div>
-      </div>
-      <select class="q-select" id="sel-${q.id}" onchange="onSelect(this, '${q.id}')">
-        <option value="">— Choisir —</option>
-        ${opts}
+      <div class="q-info"><div class="q-label">${q.label}</div><div class="q-desc">${q.desc}</div></div>
+      <select class="q-select" id="sel-${q.id}" onchange="onSelect(this,'${q.id}')">
+        <option value="">— Choisir —</option>${opts}
       </select>`;
     container.appendChild(card);
   });
 }
 
+/* -------- CONSTRUCTION FORMULAIRE MÉDIÉVAL -------- */
+function buildMedievalForm() {
+  const container = document.getElementById("ms-questions");
+  questions.forEach(q => {
+    const div = document.createElement("div");
+    div.className = "ms-crit"; div.id = "ms-card-" + q.id;
+    const opts = q.options.map(([n, label]) => `<option value="${n}">${n} ⭐ — ${label}</option>`).join("");
+    div.innerHTML = `
+      <div class="ms-crit-info">
+        <div class="ms-crit-name">${q.label}</div>
+        <div class="ms-crit-sub">${q.desc}</div>
+      </div>
+      <select class="ms-crit-badge" id="ms-sel-${q.id}" onchange="onMsSelect(this,'${q.id}')" style="cursor:pointer; appearance:none; -webkit-appearance:none;">
+        <option value="">— Choisir —</option>${opts}
+      </select>`;
+    container.appendChild(div);
+  });
+  adjustOrnamentHeight();
+}
+
+/* -------- RESIZE ORNEMENTS -------- */
+function adjustOrnamentHeight() {
+  // Les ornements sont fixed, rien à calculer
+}
+
+/* -------- CALCUL MODERNE -------- */
 function onSelect(sel, id) {
   const card = document.getElementById("card-" + id);
   if (sel.value) { sel.classList.add("has-value"); card.classList.add("answered"); }
@@ -365,15 +724,13 @@ function onSelect(sel, id) {
 
 function compute() {
   const vals = questions.map(q => parseFloat(document.getElementById("sel-" + q.id).value)).filter(v => !isNaN(v));
-  const answered = vals.length;
-  const total = questions.length;
+  const answered = vals.length; const total = questions.length;
   document.getElementById("progress").style.width = (answered / total * 100) + "%";
   document.getElementById("progress-label").textContent = answered + " / " + total;
   document.getElementById("answered-count").textContent = answered + " / " + total + " questions";
   const exportBtn = document.getElementById("export-btn");
-
   if (answered === total) {
-    const avg = vals.reduce((a, b) => a + b, 0) / total;
+    const avg = vals.reduce((a,b) => a+b,0) / total;
     const rounded = Math.min(5, Math.max(1, Math.round(avg * 2) / 2));
     document.getElementById("final-score").textContent = rounded.toFixed(1) + " / 5";
     document.getElementById("verdict").textContent = globalDesc[rounded] || "—";
@@ -387,6 +744,41 @@ function compute() {
   }
 }
 
+/* -------- CALCUL MÉDIÉVAL -------- */
+function onMsSelect(sel, id) {
+  const card = document.getElementById("ms-card-" + id);
+  if (sel.value) card.classList.add('ms-answered');
+  else card.classList.remove('ms-answered');
+  msCompute();
+  syncModernFromMedieval();
+}
+
+function msCompute() {
+  const vals = questions.map(q => parseFloat(document.getElementById("ms-sel-" + q.id).value)).filter(v => !isNaN(v));
+  const answered = vals.length; const total = questions.length;
+  document.getElementById("ms-progress").style.width = (answered / total * 100) + "%";
+  document.getElementById("ms-progress-label").textContent = answered + " / " + total;
+  const exportBtn = document.getElementById("ms-export-btn");
+  if (answered === total) {
+    const avg = vals.reduce((a,b) => a+b,0) / total;
+    const rounded = Math.min(5, Math.max(1, Math.round(avg * 2) / 2));
+    const parts = globalDesc[rounded].split(" — ");
+    document.getElementById("ms-final-score").textContent = rounded.toFixed(1) + " / 5";
+    document.getElementById("ms-stars").innerHTML = buildStars(rounded);
+    document.getElementById("ms-verdict").textContent = parts[0] + (parts[1] ? " — " + parts[1] : "");
+    document.getElementById("ms-mention").textContent = "";
+    exportBtn.disabled = false;
+  } else {
+    document.getElementById("ms-final-score").textContent = answered > 0 ? "..." : "—";
+    document.getElementById("ms-stars").innerHTML = '<span class="star-empty">★</span>'.repeat(5);
+    document.getElementById("ms-verdict").textContent = "Réponds à toutes les questions";
+    document.getElementById("ms-mention").textContent = "";
+    exportBtn.disabled = true;
+  }
+  setTimeout(adjustOrnamentHeight, 50);
+}
+
+/* -------- ÉTOILES -------- */
 function buildStars(score) {
   let s = "";
   for (let i = 1; i <= 5; i++) {
@@ -396,7 +788,6 @@ function buildStars(score) {
   }
   return s;
 }
-
 function buildStarsText(score) {
   let s = "";
   for (let i = 1; i <= 5; i++) {
@@ -407,138 +798,118 @@ function buildStarsText(score) {
   return s;
 }
 
-function getFinalScore() {
-  const vals = questions.map(q => parseFloat(document.getElementById("sel-" + q.id).value)).filter(v => !isNaN(v));
+/* -------- SCORE -------- */
+function getFinalScore(prefix) {
+  const p = prefix || "";
+  const vals = questions.map(q => parseFloat(document.getElementById(p + "sel-" + q.id).value)).filter(v => !isNaN(v));
   if (vals.length < questions.length) return null;
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const avg = vals.reduce((a,b) => a+b,0) / vals.length;
   return Math.min(5, Math.max(1, Math.round(avg * 2) / 2));
 }
 
-function exportResults() {
-  const title = document.getElementById("game-title").value.trim() || "Jeu sans titre";
-  const platform = document.getElementById("game-platform").value.trim();
-  const score = getFinalScore();
-  if (!score) return;
+/* -------- EXPORT -------- */
+function buildExportText(prefix) {
+  const p = prefix || "";
+  const title = document.getElementById(p + "game-title").value.trim() || "Jeu sans titre";
+  const platform = document.getElementById(p + "game-platform").value.trim();
+  const score = getFinalScore(p);
+  if (!score) return null;
   const date = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
-
   const sep = "─────────────────────────────────────────────────────────";
-  const colLabel = 22;
-  const colNote  = 8;
-
-  // Ligne titre
+  const colLabel = 22; const colNote = 8;
   let header = "🎮  " + title;
   if (platform) header += "  |  " + platform;
   header += "  |  " + date;
-
-  let text = header + "\n";
-  text += sep + "\n";
-
-  // En-têtes colonnes
-  text += "Critère".padEnd(colLabel) + "Note".padEnd(colNote) + "Appréciation\n";
-  text += sep + "\n";
-
-  // Lignes critères
+  let text = header + "\n" + sep + "\n";
+  text += "Critère".padEnd(colLabel) + "Note".padEnd(colNote) + "Appréciation\n" + sep + "\n";
   questions.forEach(q => {
-    const val = parseFloat(document.getElementById("sel-" + q.id).value);
-    const desc = (q.options.find(o => o[0] === val) || [null, "—"])[1];
+    const val = parseFloat(document.getElementById(p + "sel-" + q.id).value);
+    const desc = (q.options.find(o => o[0] === val) || [null,"—"])[1];
     text += q.label.padEnd(colLabel) + (val.toFixed(1) + " / 5").padEnd(colNote) + desc + "\n";
   });
-
   text += sep + "\n";
+  const parts = globalDesc[score].split(" — ");
+  text += "NOTE FINALE".padEnd(colLabel) + (score.toFixed(1) + " / 5").padEnd(colNote) + buildStarsText(score) + "  " + parts[0] + "\n";
+  if (parts[1]) text += parts[1] + "\n";
+  return text;
+}
 
-  // Note finale
-  const verdictParts = globalDesc[score].split(" — ");
-  const mention = verdictParts[0];
-  const detail  = verdictParts[1] || "";
-  text += "NOTE FINALE".padEnd(colLabel) + (score.toFixed(1) + " / 5").padEnd(colNote) + buildStarsText(score) + "  " + mention + "\n";
-  if (detail) text += detail + "\n";
-
+function exportResults() {
+  const text = buildExportText("");
+  if (!text) return;
   document.getElementById("export-textarea").value = text;
   const panel = document.getElementById("export-panel");
   panel.classList.add("visible");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function copyText() {
-  const ta = document.getElementById("export-textarea");
+function msExportResults() {
+  const text = buildExportText("ms-");
+  if (!text) return;
+  document.getElementById("ms-export-textarea").value = text;
+  const panel = document.getElementById("ms-export-panel");
+  panel.classList.add("visible");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  setTimeout(adjustOrnamentHeight, 100);
+}
+
+function copyText(taId, fbId) {
+  const ta = document.getElementById(taId);
   ta.select();
   navigator.clipboard.writeText(ta.value)
-    .then(() => showFeedback("Texte copié ! Colle-le dans un bloc code ou texte sur Notion."))
-    .catch(() => { document.execCommand("copy"); showFeedback("Texte copié !"); });
+    .then(() => showFeedback(fbId, "Texte copié ! Colle-le dans un bloc code Notion."))
+    .catch(() => { document.execCommand("copy"); showFeedback(fbId, "Texte copié !"); });
+}
+
+function buildSaveData(prefix) {
+  const p = prefix || "";
+  return {
+    v: 1,
+    title: document.getElementById(p + "game-title").value.trim(),
+    platform: document.getElementById(p + "game-platform").value.trim(),
+    answers: questions.reduce((acc, q) => { acc[q.id] = document.getElementById(p + "sel-" + q.id).value; return acc; }, {})
+  };
 }
 
 function copyCode() {
-  const data = {
-    v: 1,
-    title: document.getElementById("game-title").value.trim(),
-    platform: document.getElementById("game-platform").value.trim(),
-    answers: questions.reduce((acc, q) => {
-      acc[q.id] = document.getElementById("sel-" + q.id).value;
-      return acc;
-    }, {})
-  };
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(buildSaveData("")))));
   navigator.clipboard.writeText(code)
-    .then(() => showFeedback("Code copié ! Garde-le précieusement pour recharger tes notes plus tard."))
-    .catch(() => showFeedback("Code copié !"));
+    .then(() => showFeedback("copy-feedback", "Code copié !"))
+    .catch(() => showFeedback("copy-feedback", "Code copié !"));
+}
+function msCopyCode() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(buildSaveData("ms-")))));
+  navigator.clipboard.writeText(code)
+    .then(() => showFeedback("ms-copy-feedback", "Code copié !"))
+    .catch(() => showFeedback("ms-copy-feedback", "Code copié !"));
 }
 
-function showFeedback(msg) {
-  const el = document.getElementById("copy-feedback");
-  el.textContent = msg;
-  el.style.opacity = "1";
+function showFeedback(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.opacity = "1";
   setTimeout(() => { el.style.opacity = "0"; }, 3500);
 }
 
-function togglePanel(id) {
-  const panel = document.getElementById(id);
-  if (panel.classList.contains("visible")) { panel.classList.remove("visible"); }
-  else { panel.classList.add("visible"); panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
-}
-
-function importResults() {
-  const raw = document.getElementById("import-input").value.trim();
-  const errEl = document.getElementById("import-error");
-  errEl.textContent = "";
-  try {
-    const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if (!data.answers) throw new Error();
-    if (data.title) document.getElementById("game-title").value = data.title;
-    if (data.platform) document.getElementById("game-platform").value = data.platform;
-    questions.forEach(q => {
-      const sel = document.getElementById("sel-" + q.id);
-      sel.value = data.answers[q.id] || "";
-      if (sel.value) { sel.classList.add("has-value"); document.getElementById("card-" + q.id).classList.add("answered"); }
-      else { sel.classList.remove("has-value"); document.getElementById("card-" + q.id).classList.remove("answered"); }
-    });
-    compute();
-    document.getElementById("import-panel").classList.remove("visible");
-    document.getElementById("import-input").value = "";
-  } catch(e) {
-    errEl.textContent = "Code invalide — vérifie que tu as bien copié le code complet.";
-  }
-}
-
+/* -------- RÉINITIALISATION -------- */
 function resetForm() {
-  document.getElementById("game-title").value = "";
-  document.getElementById("game-platform").value = "";
+  ["game-title","ms-game-title"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  ["game-platform","ms-game-platform"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   questions.forEach(q => {
-    const sel = document.getElementById("sel-" + q.id);
-    sel.value = ""; sel.classList.remove("has-value");
-    document.getElementById("card-" + q.id).classList.remove("answered");
+    ["sel-","ms-sel-"].forEach(p => {
+      const sel = document.getElementById(p + q.id);
+      if (sel) { sel.value = ""; sel.classList.remove("has-value"); }
+    });
+    const card = document.getElementById("card-" + q.id); if (card) card.classList.remove("answered");
+    const msCard = document.getElementById("ms-card-" + q.id); if (msCard) msCard.classList.remove("ms-answered");
   });
-  document.getElementById("export-panel").classList.remove("visible");
-  document.getElementById("export-textarea").value = "";
-  compute();
+  ["export-panel","ms-export-panel"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("visible"); });
+  ["export-textarea","ms-export-textarea"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  document.getElementById("ms-progress").style.width = "0%";
+  document.getElementById("ms-progress-label").textContent = "0 / 8";
+  compute(); msCompute();
 }
 
-function closePlatformPanel() {
-  document.getElementById("add-platform-panel").classList.remove("visible");
-  document.getElementById("new-platform-name").value = "";
-  document.getElementById("new-platform-group").value = "";
-  document.getElementById("add-platform-error").textContent = "";
-}
-
+/* -------- PLATEFORMES MODERNE -------- */
 function onPlatformChange(sel) {
   if (sel.value === "__add__") {
     sel.value = "";
@@ -549,7 +920,12 @@ function onPlatformChange(sel) {
     document.getElementById("new-platform-name").focus();
   }
 }
-
+function closePlatformPanel() {
+  document.getElementById("add-platform-panel").classList.remove("visible");
+  document.getElementById("new-platform-name").value = "";
+  document.getElementById("new-platform-group").value = "";
+  document.getElementById("add-platform-error").textContent = "";
+}
 function populateDeleteSelect() {
   const mainSel = document.getElementById("game-platform");
   const delSel = document.getElementById("delete-platform-select");
@@ -557,89 +933,126 @@ function populateDeleteSelect() {
   for (const og of mainSel.querySelectorAll("optgroup")) {
     for (const opt of og.querySelectorAll("option")) {
       const o = document.createElement("option");
-      o.value = opt.value || opt.text;
-      o.text = opt.text + "  (" + og.label + ")";
+      o.value = opt.value || opt.text; o.text = opt.text + "  (" + og.label + ")";
       delSel.appendChild(o);
     }
   }
 }
-
+function addCustomPlatform() {
+  const nameInput = document.getElementById("new-platform-name");
+  const groupInput = document.getElementById("new-platform-group");
+  const errEl = document.getElementById("add-platform-error");
+  errEl.textContent = "";
+  const name = nameInput.value.trim(); const group = groupInput.value;
+  if (!name) { errEl.textContent = "Saisis le nom de la console."; return; }
+  if (!group) { errEl.textContent = "Choisis un constructeur."; return; }
+  const sel = document.getElementById("game-platform");
+  for (const opt of sel.options) { if (opt.text.toLowerCase() === name.toLowerCase()) { errEl.textContent = "Cette plateforme existe déjà."; return; } }
+  let targetGroup = null;
+  for (const og of sel.querySelectorAll("optgroup")) { if (og.label === group) { targetGroup = og; break; } }
+  if (!targetGroup) {
+    targetGroup = document.createElement("optgroup"); targetGroup.label = group;
+    sel.insertBefore(targetGroup, sel.querySelector("option[value='__add__']"));
+  }
+  const newOpt = document.createElement("option"); newOpt.value = name; newOpt.text = name;
+  targetGroup.appendChild(newOpt); sel.value = name;
+  document.getElementById("add-platform-panel").classList.remove("visible");
+  nameInput.value = ""; groupInput.value = "";
+  populateDeleteSelect();
+}
 function deleteCustomPlatform() {
   const delSel = document.getElementById("delete-platform-select");
   const errEl = document.getElementById("delete-platform-error");
   errEl.textContent = "";
   const val = delSel.value;
   if (!val) { errEl.textContent = "Choisis une plateforme à supprimer."; return; }
-
   const mainSel = document.getElementById("game-platform");
   for (const og of mainSel.querySelectorAll("optgroup")) {
     for (const opt of og.querySelectorAll("option")) {
       if ((opt.value || opt.text) === val) {
-        // Si c'était la plateforme sélectionnée, on réinitialise
         if (mainSel.value === val) mainSel.value = "";
         og.removeChild(opt);
-        // Supprime le groupe s'il est vide
         if (og.querySelectorAll("option").length === 0) og.remove();
-        populateDeleteSelect();
-        delSel.value = "";
-        return;
+        populateDeleteSelect(); delSel.value = ""; return;
       }
     }
   }
   errEl.textContent = "Plateforme introuvable.";
 }
 
-function addCustomPlatform() {
-  const nameInput = document.getElementById("new-platform-name");
-  const groupInput = document.getElementById("new-platform-group");
-  const errEl = document.getElementById("add-platform-error");
-  errEl.textContent = "";
-
-  const name = nameInput.value.trim();
-  const group = groupInput.value;
-
-  if (!name) { errEl.textContent = "Saisis le nom de la console."; return; }
-  if (!group) { errEl.textContent = "Choisis un constructeur."; return; }
-
-  const sel = document.getElementById("game-platform");
-
-  // Vérifie doublon
-  for (const opt of sel.options) {
-    if (opt.text.toLowerCase() === name.toLowerCase()) {
-      errEl.textContent = "Cette plateforme existe déjà.";
-      return;
+/* -------- PLATEFORMES MÉDIÉVAL -------- */
+function onMsPlatformChange(sel) {
+  if (sel.value === "__add_ms__") {
+    sel.value = "";
+    const panel = document.getElementById("ms-platform-panel");
+    panel.classList.add("visible");
+    msPopolateDeleteSelect();
+    document.getElementById("ms-new-platform-name").focus();
+    setTimeout(adjustOrnamentHeight, 50);
+  }
+}
+function closeMsPlatformPanel() {
+  document.getElementById("ms-platform-panel").classList.remove("visible");
+  document.getElementById("ms-new-platform-name").value = "";
+  document.getElementById("ms-new-platform-group").value = "";
+  document.getElementById("ms-platform-error").textContent = "";
+  setTimeout(adjustOrnamentHeight, 50);
+}
+function msPopolateDeleteSelect() {
+  const mainSel = document.getElementById("ms-game-platform");
+  const delSel = document.getElementById("ms-delete-platform-select");
+  delSel.innerHTML = '<option value="">— Choisir —</option>';
+  for (const og of mainSel.querySelectorAll("optgroup")) {
+    for (const opt of og.querySelectorAll("option")) {
+      const o = document.createElement("option");
+      o.value = opt.value || opt.text; o.text = opt.text + " (" + og.label + ")";
+      delSel.appendChild(o);
     }
   }
-
-  // Trouve ou crée le optgroup cible
+}
+function addMsPlatform() {
+  const nameInput = document.getElementById("ms-new-platform-name");
+  const groupInput = document.getElementById("ms-new-platform-group");
+  const errEl = document.getElementById("ms-platform-error");
+  errEl.textContent = "";
+  const name = nameInput.value.trim(); const group = groupInput.value;
+  if (!name) { errEl.textContent = "Saisis le nom de la console."; return; }
+  if (!group) { errEl.textContent = "Choisis un constructeur."; return; }
+  const sel = document.getElementById("ms-game-platform");
+  for (const opt of sel.options) { if (opt.text.toLowerCase() === name.toLowerCase()) { errEl.textContent = "Cette plateforme existe déjà."; return; } }
   let targetGroup = null;
-  for (const og of sel.querySelectorAll("optgroup")) {
-    if (og.label === group) { targetGroup = og; break; }
-  }
+  for (const og of sel.querySelectorAll("optgroup")) { if (og.label === group) { targetGroup = og; break; } }
   if (!targetGroup) {
-    targetGroup = document.createElement("optgroup");
-    targetGroup.label = group;
-    // Insère avant l'option "Ajouter..."
-    sel.insertBefore(targetGroup, sel.querySelector("option[value='__add__']"));
+    targetGroup = document.createElement("optgroup"); targetGroup.label = group;
+    sel.insertBefore(targetGroup, sel.querySelector("option[value='__add_ms__']"));
   }
-
-  // Ajoute la nouvelle option à la fin du groupe (= console la plus récente)
-  const newOpt = document.createElement("option");
-  newOpt.value = name;
-  newOpt.text = name;
-  targetGroup.appendChild(newOpt);
-
-  // Sélectionne la nouvelle plateforme
-  sel.value = name;
-
-  // Ferme le panneau et réinitialise les champs
-  document.getElementById("add-platform-panel").classList.remove("visible");
-  nameInput.value = "";
-  groupInput.value = "";
-  populateDeleteSelect();
+  const newOpt = document.createElement("option"); newOpt.value = name; newOpt.text = name;
+  targetGroup.appendChild(newOpt); sel.value = name;
+  closeMsPlatformPanel();
+}
+function deleteMsPlatform() {
+  const delSel = document.getElementById("ms-delete-platform-select");
+  const errEl = document.getElementById("ms-delete-platform-error");
+  errEl.textContent = "";
+  const val = delSel.value;
+  if (!val) { errEl.textContent = "Choisis une plateforme."; return; }
+  const mainSel = document.getElementById("ms-game-platform");
+  for (const og of mainSel.querySelectorAll("optgroup")) {
+    for (const opt of og.querySelectorAll("option")) {
+      if ((opt.value || opt.text) === val) {
+        if (mainSel.value === val) mainSel.value = "";
+        og.removeChild(opt);
+        if (og.querySelectorAll("option").length === 0) og.remove();
+        msPopolateDeleteSelect(); delSel.value = ""; return;
+      }
+    }
+  }
+  errEl.textContent = "Plateforme introuvable.";
 }
 
 buildForm();
+buildMedievalForm();
+setTimeout(adjustOrnamentHeight, 200);
 </script>
 </body>
 </html>
